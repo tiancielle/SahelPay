@@ -6,3 +6,6 @@ __pycache__/
 
 # gros fichiers generes (a regenerer avec producer.py)
 data/transactions_history.jsonl
+
+# corbeille de JupyterLab
+.Trash-*/
