@@ -1,0 +1,114 @@
+# Partie 5 - sorties du TEST de Claude Code (13/12/2026, notebook execute en headless), pas l execution officielle
+
+===== 8.1 avant arret : offsets du checkpoint =====
+offsets/ : ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+commits/ : ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+--- contenu de checkpoints/silver_clean/offsets/9 ---
+v1
+{"batchWatermarkMs":1797205229000,"batchTimestampMs":1797205860009,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"transactions":{"2":7334,"1":7043,"0":7039}}
+
+
+
+
+
+offsets dans le checkpoint : {2: 7334, 1: 7043, 0: 7039}
+offsets de fin dans Kafka  : {0: 7221, 1: 7195, 2: 7464}
+lignes Silver avant : 5089 | lignes Gold avant : 9
+
+
+===== 8.2 pendant l arret =====
+offsets de fin dans Kafka : {0: 8040, 1: 7980, 2: 8221}
+messages produits pendant l'arrêt : 2361
+
+===== 8.3 redemarrage =====
+
+
+
+
+
+premier batch après redémarrage : batchId = 10 | lignes lues = 2834
+  startOffset : {2: 7334, 1: 7043, 0: 7039}
+  endOffset   : {2: 8222, 1: 7984, 0: 8044}
+reprise exactement à l'offset du checkpoint : True
+
+===== 8.6 bilan sans perte ni doublon =====
+dernier offsets/13 : {2: 8433, 1: 8216, 0: 8266} | Kafka : {0: 8266, 1: 8216, 2: 8433}
+
+
+
+
+
+
+
+
+messages Kafka relus en batch (départ → checkpoint)   : 8742
+lignes dans le Silver                                  : 8502
+  dont offsets Kafka distincts                         : 8502   (= lignes : aucun message écrit 2 fois)
+  dont clés (tx_id, status) distinctes                 : 8502   (= lignes : aucun doublon métier)
+messages absents du Silver                             : 240
+  doublons retirés (clé déjà présente)                 : 137
+  écartés car en retard de plus de 10 min              : 103
+  perdus (aucune explication)                          : 0
+contrôle : Silver + doublons + tardifs + perdus = 8742  (attendu : 8742)
++--------------------+----------+-------------------+-----------------------+----------+
+|tx_id               |status    |event_time         |kafka_time             |retard_min|
++--------------------+----------+-------------------+-----------------------+----------+
+|TX-12132346-00000222|AUTHORIZED|2026-12-13 23:36:47|2026-12-13 23:47:05.691|10.3      |
+|TX-12132346-00002698|COMPLETED |2026-12-13 23:43:03|2026-12-13 23:53:30.853|10.5      |
+|TX-12132346-00001761|AUTHORIZED|2026-12-13 23:40:19|2026-12-13 23:51:04.52 |10.8      |
+|TX-12132346-00001761|AUTHORIZED|2026-12-13 23:40:19|2026-12-13 23:51:04.713|10.8      |
+|TX-12132346-00002845|COMPLETED |2026-12-13 23:43:02|2026-12-13 23:53:50.984|10.8      |
++--------------------+----------+-------------------+-----------------------+----------+
+only showing top 5 rows
+
+===== 8.7 tableau avant / apres =====
+
+
+
+                                       avant arrêt   après reprise
+offsets checkpoint (somme)                   21416           24915
+offsets de fin Kafka (somme)                 21880           24915
+lignes Silver                                 5089            8502
+lignes Gold (fenêtres fermées)                   9               9
+lignes Silver issues d'offsets ≥ checkpoint d'avant (produits pendant/après l'arrêt) : 3413
+lignes ajoutées au Silver : 3413
+
+===== 9. Gold Delta et DESCRIBE HISTORY =====
+fenêtres dans le Gold : 9
+
+
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+|window_start       |window_end         |city      |nb_evenements|nb_tx|nb_completed|montant_completed_mad|
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Casablanca|10           |2    |5           |1320.45              |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Marrakech |6            |0    |3           |266.34               |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Rabat     |9            |3    |3           |156.91               |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Fes       |5            |2    |1           |148.25               |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Kenitra   |2            |0    |1           |96.22                |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Tanger    |8            |5    |2           |91.72                |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Oujda     |2            |1    |1           |36.44                |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Tetouan   |4            |2    |0           |0.0                  |
+|2026-12-13 23:30:00|2026-12-13 23:40:00|Agadir    |1            |0    |0           |0.0                  |
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+
+fenêtres Gold dont le nb d'événements diffère du recalcul batch sur le Silver : 2
+
++-------+-------------------+----------------+----------+-------+-------------+
+|version|timestamp          |operation       |outputMode|epochId|numOutputRows|
++-------+-------------------+----------------+----------+-------+-------------+
+|0      |2026-12-13 23:47:12|STREAMING UPDATE|Append    |0      |0            |
+|1      |2026-12-13 23:47:25|STREAMING UPDATE|Append    |1      |0            |
+|2      |2026-12-13 23:47:38|STREAMING UPDATE|Append    |2      |0            |
+|3      |2026-12-13 23:48:07|STREAMING UPDATE|Append    |3      |0            |
+|4      |2026-12-13 23:48:35|STREAMING UPDATE|Append    |4      |0            |
+|5      |2026-12-13 23:49:05|STREAMING UPDATE|Append    |5      |0            |
+|6      |2026-12-13 23:49:36|STREAMING UPDATE|Append    |6      |0            |
+|7      |2026-12-13 23:50:05|STREAMING UPDATE|Append    |7      |0            |
+|8      |2026-12-13 23:50:36|STREAMING UPDATE|Append    |8      |0            |
+|9      |2026-12-13 23:51:08|STREAMING UPDATE|Append    |9      |9            |
+|10     |2026-12-13 23:53:30|STREAMING UPDATE|Append    |10     |0            |
+|11     |2026-12-13 23:53:38|STREAMING UPDATE|Append    |11     |0            |
+|12     |2026-12-13 23:54:06|STREAMING UPDATE|Append    |12     |0            |
+|13     |2026-12-13 23:54:33|STREAMING UPDATE|Append    |13     |0            |
++-------+-------------------+----------------+----------+-------+-------------+

@@ -69,6 +69,7 @@ class Generator:
             self.wallet_device[w] = SHARED_DEVICE
 
         self.tx_counter = 0
+        self.tx_prefix = "TX-"               # mode kafka : prefixe unique par lancement (voir run_kafka)
         self.cycle_idx = 0
 
     # ----------------------------------------------------------- transactions
@@ -121,7 +122,7 @@ class Generator:
         rng = self.rng
         self.tx_counter += 1
         tx = self._fraud_tx() if rng.random() < FRAUD_RATE else self._normal_tx()
-        tx_id = f"TX-{self.tx_counter:08d}"
+        tx_id = f"{self.tx_prefix}{self.tx_counter:08d}"
 
         # cycle de vie
         r = rng.random()
@@ -172,6 +173,9 @@ def run_file(gen, n, output, start):
 
 
 def run_kafka(gen, rate, bootstrap, topic):
+    # tx_id unique entre deux lancements : sinon TX-00000001 reapparait a chaque redemarrage
+    # et la deduplication (tx_id, status) confondrait des transactions differentes.
+    gen.tx_prefix = "TX-" + datetime.now(timezone.utc).strftime("%m%d%H%M") + "-"
     try:
         from kafka import KafkaProducer
     except ImportError:

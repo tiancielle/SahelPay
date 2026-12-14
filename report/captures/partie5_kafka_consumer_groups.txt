@@ -1,0 +1,21 @@
+# Partie 5 - kafka-consumer-groups pendant que les requetes Spark silver_clean / gold_kpi_city_10min tournent
+# releve le 2026-12-13 23:49:34 UTC
+
+$ kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list
+(fin de la liste)
+
+$ kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --all-groups
+(fin du describe)
+
+# Comparaison : consommateur Kafka classique (groupe sahelpay-demo-cli, 500 messages lus puis offsets commites)
+$ kafka-console-consumer.sh --topic transactions --group sahelpay-demo-cli --from-beginning --max-messages 500 > /dev/null
+Processed a total of 500 messages
+
+$ kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group sahelpay-demo-cli
+
+Consumer group 'sahelpay-demo-cli' has no active members.
+
+GROUP             TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sahelpay-demo-cli transactions    0          0               6606            6606            -               -               -
+sahelpay-demo-cli transactions    1          500             6587            6087            -               -               -
+sahelpay-demo-cli transactions    2          0               6835            6835            -               -               -
