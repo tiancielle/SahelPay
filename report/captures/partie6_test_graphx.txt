@@ -1,0 +1,46 @@
+# Partie 6 - sortie du programme GraphX (Scala) - TEST de Claude Code du 14/12/2026
+# commande : docker exec jupyter bash /workspace/graphx/run_graphx.sh
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark context Web UI available at http://jupyter:4040
+Spark context available as 'sc' (master = spark://spark-master:7077, app id = app-20261214000132-0006).
+Spark session available as 'spark'.
+[temps] construction (comptage sommets + aretes)     9.46 s
+sous-graphe TRANSFERS_TO : 4480 aretes
+Top 5 des in-degres sur les virements (comptes qui recoivent de nombreux emetteurs distincts) :
+|perimetre   |vid                 |id     |type  |in_degree|out_degree|
+|TRANSFERS_TO|1503094591323285463 |W-92000|wallet|38       |0         |
+|TRANSFERS_TO|-8556568187707168480|W-10764|wallet|8        |1         |
+|TRANSFERS_TO|3798804965953791375 |W-11558|wallet|8        |5         |
+|TRANSFERS_TO|8575574198890352399 |W-10275|wallet|8        |2         |
+|TRANSFERS_TO|-5366119609761206993|W-10938|wallet|8        |2         |
+only showing top 5 rows
+Top 5 des appareils par nombre de wallets (in-degre, graphe complet) :
+|perimetre|vid                 |id        |type  |in_degree|out_degree|
+|complet  |-7178707660920790183|D-SHARED01|device|12       |0         |
+|complet  |-5695140850825852781|D-1413d6  |device|1        |0         |
+|complet  |6303780804019722489 |D-7f05fb  |device|1        |0         |
+|complet  |-7136254594739850577|D-980495  |device|1        |0         |
+|complet  |8160938399089955695 |D-6b15c1  |device|1        |0         |
+only showing top 5 rows
+[temps] connectedComponents (graphe complet)         4.99 s
+Composantes connexes : nombre et tailles des plus grandes
+nombre de composantes = 4
+|component           |count|
+|-9217961498057296620|5096 |
+|-8987226615145756370|77   |
+|-8798452767557091624|6    |
+|-8853691937527811195|2    |
+[temps] pageRank (virements, tol=0.0001)            17.71 s
+Top 10 PageRank (virements) : centralite = indicateur de structure, pas une preuve de fraude
+|vid                 |id     |type  |pagerank          |
+|1503094591323285463 |W-92000|wallet|14.946859704048554|
+|-8934088306273725873|W-11190|wallet|10.785274489854922|
+|-304330755937493363 |W-11151|wallet|10.120147531598011|
+|6571869798204855725 |W-11603|wallet|9.532973436841035 |
+|661459080223452185  |W-10898|wallet|9.404475899798086 |
+|4689063620142224230 |W-10136|wallet|9.192001020885337 |
+|2110875541292526486 |W-10929|wallet|8.548759948837207 |
+|4010545723770600829 |W-10828|wallet|8.318502119130017 |
+|3118487460980333783 |W-10487|wallet|7.734531622124455 |
+|-4028614919106163991|W-11338|wallet|7.496292707406545 |
+only showing top 10 rows

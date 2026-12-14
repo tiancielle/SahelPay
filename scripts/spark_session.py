@@ -16,7 +16,10 @@ PACKAGES = ",".join([
 ])
 
 
-def get_spark(app_name="SahelPay", master="spark://spark-master:7077"):
+def get_spark(app_name="SahelPay", master="spark://spark-master:7077", extra_packages=None):
+    """extra_packages : coordonnees Maven en plus (ex. GraphFrames en Partie 6).
+    GraphFrames n'est pas sur Maven Central mais sur le depot spark-packages, ajoute ici."""
+    packages = PACKAGES + ("," + ",".join(extra_packages) if extra_packages else "")
     return (
         SparkSession.builder
         .appName(app_name)
@@ -31,7 +34,8 @@ def get_spark(app_name="SahelPay", master="spark://spark-master:7077"):
         .config("spark.cores.max", "4")
         .config("spark.pyspark.python", "python3")
         # --- librairies (telechargees au premier lancement : patience)
-        .config("spark.jars.packages", PACKAGES)
+        .config("spark.jars.packages", packages)
+        .config("spark.jars.repositories", "https://repos.spark-packages.org")
         # --- MinIO via S3A
         .config("spark.hadoop.fs.s3a.endpoint", "http://minio:9000")
         .config("spark.hadoop.fs.s3a.access.key", "minioadmin")

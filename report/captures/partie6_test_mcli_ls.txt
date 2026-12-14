@@ -1,0 +1,78 @@
+# Partie 6 - TEST de Claude Code (14/12/2026) : mcli ls des sorties du graphe
+
+$ mcli ls --recursive local/lake/gold/graph_model/
+[2026-12-14 00:00:28 UTC]     0B STANDARD edges/_SUCCESS
+[2026-12-14 00:00:26 UTC]  14KiB STANDARD edges/part-00000-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:26 UTC]  15KiB STANDARD edges/part-00001-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  14KiB STANDARD edges/part-00002-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  14KiB STANDARD edges/part-00003-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  14KiB STANDARD edges/part-00004-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  14KiB STANDARD edges/part-00005-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  14KiB STANDARD edges/part-00006-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  13KiB STANDARD edges/part-00007-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  28KiB STANDARD edges/part-00008-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  30KiB STANDARD edges/part-00009-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  28KiB STANDARD edges/part-00010-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  29KiB STANDARD edges/part-00011-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:27 UTC]  30KiB STANDARD edges/part-00012-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  30KiB STANDARD edges/part-00013-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  28KiB STANDARD edges/part-00014-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  29KiB STANDARD edges/part-00015-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  19KiB STANDARD edges/part-00016-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  21KiB STANDARD edges/part-00017-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  20KiB STANDARD edges/part-00018-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  21KiB STANDARD edges/part-00019-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  19KiB STANDARD edges/part-00020-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  18KiB STANDARD edges/part-00021-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  19KiB STANDARD edges/part-00022-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:28 UTC]  19KiB STANDARD edges/part-00023-12ca57b1-f2b7-436b-ab0a-7af6ee78a9f2-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC]     0B STANDARD vertices/_SUCCESS
+[2026-12-14 00:00:22 UTC] 5.1KiB STANDARD vertices/part-00000-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:22 UTC] 4.7KiB STANDARD vertices/part-00001-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:22 UTC] 4.8KiB STANDARD vertices/part-00002-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:22 UTC] 4.9KiB STANDARD vertices/part-00003-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:22 UTC] 4.7KiB STANDARD vertices/part-00004-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:22 UTC] 4.7KiB STANDARD vertices/part-00005-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 4.5KiB STANDARD vertices/part-00006-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 4.8KiB STANDARD vertices/part-00007-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 6.7KiB STANDARD vertices/part-00008-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 6.6KiB STANDARD vertices/part-00009-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 7.2KiB STANDARD vertices/part-00010-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 6.9KiB STANDARD vertices/part-00011-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 7.1KiB STANDARD vertices/part-00012-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 6.7KiB STANDARD vertices/part-00013-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 7.2KiB STANDARD vertices/part-00014-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 7.1KiB STANDARD vertices/part-00015-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+[2026-12-14 00:00:23 UTC] 8.0KiB STANDARD vertices/part-00016-206ed012-eea1-4c89-ae5c-708c365d16f4-c000.snappy.parquet
+
+$ mcli ls --recursive local/lake/gold/graphx_results/
+[2026-12-14 00:02:38 UTC]     0B STANDARD components/_SUCCESS
+[2026-12-14 00:02:38 UTC]  20KiB STANDARD components/part-00000-1c7f3be4-750d-41bd-8770-cda751cdb037-c000.snappy.parquet
+[2026-12-14 00:02:38 UTC]  19KiB STANDARD components/part-00001-1c7f3be4-750d-41bd-8770-cda751cdb037-c000.snappy.parquet
+[2026-12-14 00:02:38 UTC]  20KiB STANDARD components/part-00002-1c7f3be4-750d-41bd-8770-cda751cdb037-c000.snappy.parquet
+[2026-12-14 00:02:38 UTC]  20KiB STANDARD components/part-00003-1c7f3be4-750d-41bd-8770-cda751cdb037-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]     0B STANDARD degrees/_SUCCESS
+[2026-12-14 00:02:36 UTC]  22KiB STANDARD degrees/part-00000-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  22KiB STANDARD degrees/part-00001-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  22KiB STANDARD degrees/part-00002-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  23KiB STANDARD degrees/part-00003-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  22KiB STANDARD degrees/part-00004-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  21KiB STANDARD degrees/part-00005-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  22KiB STANDARD degrees/part-00006-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:37 UTC]  22KiB STANDARD degrees/part-00007-2347c75b-7aba-46b6-983a-71bb1de3f047-c000.snappy.parquet
+[2026-12-14 00:02:39 UTC]     0B STANDARD pagerank/_SUCCESS
+[2026-12-14 00:02:39 UTC]  25KiB STANDARD pagerank/part-00000-c75c6d42-0260-4d06-b43d-d1c5bc8b7946-c000.snappy.parquet
+[2026-12-14 00:02:39 UTC]  24KiB STANDARD pagerank/part-00001-c75c6d42-0260-4d06-b43d-d1c5bc8b7946-c000.snappy.parquet
+[2026-12-14 00:02:39 UTC]  25KiB STANDARD pagerank/part-00002-c75c6d42-0260-4d06-b43d-d1c5bc8b7946-c000.snappy.parquet
+[2026-12-14 00:02:39 UTC]  25KiB STANDARD pagerank/part-00003-c75c6d42-0260-4d06-b43d-d1c5bc8b7946-c000.snappy.parquet
+[2026-12-14 00:02:41 UTC]     0B STANDARD timings/_SUCCESS
+[2026-12-14 00:02:41 UTC]   988B STANDARD timings/part-00000-d771265e-f0af-41f9-87ca-a26de332fb17-c000.snappy.parquet
+[2026-12-14 00:02:41 UTC]   901B STANDARD timings/part-00001-d771265e-f0af-41f9-87ca-a26de332fb17-c000.snappy.parquet
+[2026-12-14 00:02:41 UTC]   960B STANDARD timings/part-00002-d771265e-f0af-41f9-87ca-a26de332fb17-c000.snappy.parquet
+[2026-12-14 00:02:41 UTC]   932B STANDARD timings/part-00003-d771265e-f0af-41f9-87ca-a26de332fb17-c000.snappy.parquet
+
+$ mcli ls --recursive local/lake/gold/graph_analysis/
+[2026-12-14 00:07:04 UTC]     0B STANDARD _SUCCESS
+[2026-12-14 00:07:04 UTC] 2.0KiB STANDARD anomaly_type=appareil_partage/part-00004-adf6ba77-ac07-4e67-8ed1-06fa19e16c89.c000.snappy.parquet
+[2026-12-14 00:07:04 UTC] 2.0KiB STANDARD anomaly_type=collecteur/part-00018-adf6ba77-ac07-4e67-8ed1-06fa19e16c89.c000.snappy.parquet
+[2026-12-14 00:07:04 UTC] 2.2KiB STANDARD anomaly_type=cycle/part-00010-adf6ba77-ac07-4e67-8ed1-06fa19e16c89.c000.snappy.parquet

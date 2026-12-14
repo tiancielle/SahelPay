@@ -1,0 +1,330 @@
+
+########## partie6_preparation (TEST de Claude Code, 14/12/2026, headless) ##########
+
+# SahelPay — Partie 6 (1/2) : préparation du graphe depuis la couche Silver
+
+## 0. Le modèle du graphe
+
+## 1. Session Spark et lecture du Silver
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+lignes Silver : 48993 | commerçants : 300
+root
+ |-- tx_id: string (nullable = true)
+ |-- type: string (nullable = true)
+ |-- payer_wallet: string (nullable = true)
+ |-- payee_id: string (nullable = true)
+ |-- device_id: string (nullable = true)
+ |-- channel: string (nullable = true)
+ |-- status: string (nullable = true)
+ |-- amount_mad: double (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+ |-- amount_band: string (nullable = true)
+ |-- city: string (nullable = true)
+
+## 2. Une ligne par transaction
+
+
+
+
+
+
+transactions : 16489
+transactions dont les attributs varient entre statuts (attendu 0) : 0
++----+---------+-----+
+|type|completed|count|
++----+---------+-----+
+| P2M|        0| 1145|
+| P2M|        1|10095|
+| P2P|        0|  519|
+| P2P|        1| 4730|
++----+---------+-----+
+
+## 3. Sommets
+
+
+
++--------+-----+
+|    type|count|
++--------+-----+
+|  device| 2827|
+|merchant|  300|
+|  wallet| 2054|
++--------+-----+
+sommets : 5181 | id distincts : 5181 | vid distincts (collisions si différent) : 5181
+
+## 4. Arêtes agrégées
+
+
+
+
+
++------------+------+------------+-----------+
+|relationship|aretes|transactions|montant_mad|
++------------+------+------------+-----------+
+|        PAYS| 10002|       10095| 1619949.12|
+|TRANSFERS_TO|  4480|        4730|  912218.85|
+| USES_DEVICE|  2838|       16489| 2817657.77|
++------------+------+------------+-----------+
+arêtes orphelines : 0
+virements P2P aboutis : SQL = 4730 | somme nb_tx des arêtes TRANSFERS_TO = 4730
+
+## 5. Export Parquet du modèle
+
+
+
+
+
+
+
+
+
+
+relu : 5181 sommets, 17320 arêtes
+|src    |dst  |relationship|nb_tx|montant_mad|src_vid             |dst_vid             |
+|W-11340|M-124|PAYS        |1    |110.83     |-4179847691957940731|-8558186919645189708|
+|W-11577|M-078|PAYS        |1    |534.91     |4134669018808083309 |-157059675990863333 |
+|W-11831|M-120|PAYS        |1    |13.61      |-2308084883381453423|-7263170521446567819|
+|W-10353|M-102|PAYS        |1    |56.29      |5885541101840374190 |-6769183805660248923|
+|W-10334|M-055|PAYS        |1    |40.33      |-815514987662553783 |-243448788879075805 |
+only showing top 5 rows
+
+## 6. Arrêt
+session arrêtée
+
+########## partie6_graphframes (TEST de Claude Code, 14/12/2026, headless) ##########
+
+# SahelPay — Partie 6 (2/2) : analyse de graphe avec GraphFrames et comparaison avec GraphX
+
+## 0. Les notions à avoir en tête
+
+## 1. Session Spark avec GraphFrames
+
+
+
+
+
+	graphframes#graphframes;0.8.3-spark3.5-s_2.12 from spark-packages in [default]
+	org.slf4j#slf4j-api;1.7.16 by [org.slf4j#slf4j-api;2.0.7] in [default]
+
+
+
+Spark 3.5.3 | GraphFrames graphframes:graphframes:0.8.3-spark3.5-s_2.12 | UI : http://localhost:4040
+
+## 2. Construction du graphe et contrôles
+
+
+
+
+
+
+
+
+
++--------+-----+
+|    type|count|
++--------+-----+
+|  device| 2827|
+|merchant|  300|
+|  wallet| 2054|
++--------+-----+
+
+
++------------+------+------------+
+|relationship|aretes|transactions|
++------------+------+------------+
+|        PAYS| 10002|       10095|
+|TRANSFERS_TO|  4480|        4730|
+| USES_DEVICE|  2838|       16489|
++------------+------+------------+
+arêtes : 17320 | triplets (arêtes avec src et dst connus) : 17320
++------------+--------+--------+-----+
+|relationship|type_src|type_dst|count|
++------------+--------+--------+-----+
+|        PAYS|  wallet|merchant|10002|
+|TRANSFERS_TO|  wallet|  wallet| 4480|
+| USES_DEVICE|  wallet|  device| 2838|
++------------+--------+--------+-----+
+
+## 3. Degrés
+temps degrés : graphe complet 1.77 s | virements 1.29 s
+Appareils les plus partagés (in-degré = nb de wallets distincts) :
++----------+------+--------+---------+
+|        id|  type|inDegree|outDegree|
++----------+------+--------+---------+
+|D-SHARED01|device|      12|        0|
+|  D-7d4ed2|device|       1|        0|
+|  D-47a2a1|device|       1|        0|
+|  D-b66edb|device|       1|        0|
+|  D-17e521|device|       1|        0|
++----------+------+--------+---------+
+only showing top 5 rows
+Wallets qui reçoivent des virements du plus grand nombre d'émetteurs distincts :
++-------+--------+---------+
+|     id|inDegree|outDegree|
++-------+--------+---------+
+|W-92000|      38|        0|
+|W-10938|       8|        2|
+|W-11558|       8|        5|
+|W-10275|       8|        2|
+|W-10764|       8|        1|
++-------+--------+---------+
+only showing top 5 rows
+Distribution des in-degrés sur les virements :
++--------+-----+
+|inDegree|count|
++--------+-----+
+|       0|  278|
+|       1|  476|
+|       2|  534|
+|       3|  384|
+|       4|  233|
+|       5|   95|
+|       6|   36|
+|       7|   13|
+|       8|    4|
+|      38|    1|
++--------+-----+
+
+## 4. Seuils explicites
+
+## 5. Motifs avec `find()`
+paires (wallet, wallet) partageant un appareil : 66 | temps motif : 1.40 s
+appareils partagés par ≥ 2 wallets (sans seuil) : 1
+|device    |wallets                                                                                                     |nb_wallets|
+|D-SHARED01|[W-90001, W-90002, W-90003, W-90004, W-90005, W-90006, W-90007, W-90008, W-90009, W-90010, W-90011, W-90012]|12        |
+
+### 5.2 Cycle de virements : `(a)-[e1]->(b); (b)-[e2]->(c); (c)-[e3]->(a)`
+cycles A→B→C→A (sans seuil) : 6 | temps motif : 2.11 s
++-------+-------+-------+---------+-----------+
+|a      |b      |c      |nb_tx_min|montant_mad|
++-------+-------+-------+---------+-----------+
+|W-91001|W-91002|W-91003|47       |142397.94  |
+|W-10188|W-11873|W-11748|1        |2162.51    |
+|W-10164|W-10696|W-11959|1        |444.52     |
+|W-10689|W-11853|W-11042|1        |190.1      |
+|W-10622|W-11902|W-11225|1        |358.52     |
+|W-10695|W-10756|W-11140|1        |524.76     |
++-------+-------+-------+---------+-----------+
+
+### 5.3 Chaîne compte → compte → commerçant : `(a)-[e1]->(b); (b)-[e2]->(m)`
+
+
+chaînes (sans seuil) : 22061 | temps motif : 1.67 s
+chaînes au-dessus du seuil : 0
++---+---+--------+--------+-----------------+-----------------+
+|a  |b  |merchant|category|montant_virements|montant_paiements|
++---+---+--------+--------+-----------------+-----------------+
++---+---+--------+--------+-----------------+-----------------+
+
+### 5.4 Comptes collecteurs (degrés entrants)
++-------+------------+-----+-----------+-------------+
+|     id|nb_emetteurs|nb_tx|montant_mad|montant_moyen|
++-------+------------+-----+-----------+-------------+
+|W-92000|          38|  145|    4237.09|        29.22|
+|W-10938|           8|    8|    1518.78|       189.85|
+|W-10275|           8|    8|    2152.31|       269.04|
+|W-11558|           8|    8|    1736.81|        217.1|
+|W-10764|           8|    8|    1701.77|       212.72|
++-------+------------+-----+-----------+-------------+
+only showing top 5 rows
++-------+------------+-----+-----------+-------------+
+|     id|nb_emetteurs|nb_tx|montant_mad|montant_moyen|
++-------+------------+-----+-----------+-------------+
+|W-92000|          38|  145|    4237.09|        29.22|
++-------+------------+-----+-----------+-------------+
+
+## 6. Liste motivée des anomalies et export Parquet
+
+
++----------------+-----+
+|    anomaly_type|count|
++----------------+-----+
+|appareil_partage|    1|
+|      collecteur|    1|
+|           cycle|    1|
++----------------+-----+
+|anomaly_type    |entity_id                      |wallets                                                                                                     |valeur|regle                               |motif                                       |
+|appareil_partage|D-SHARED01                     |[W-90001, W-90002, W-90003, W-90004, W-90005, W-90006, W-90007, W-90008, W-90009, W-90010, W-90011, W-90012]|12.0  |nb_wallets >= 3                     |appareil utilisé par 12 wallets distincts   |
+|collecteur      |W-92000                        |[W-92000]                                                                                                   |38.0  |émetteurs >= 20 et moyenne < 100 MAD|38 émetteurs, moyenne 29.22 MAD             |
+|cycle           |W-91001>W-91002>W-91003>W-91001|[W-91001, W-91002, W-91003]                                                                                 |47.0  |chaque arête >= 3 virements         |circuit répété, 142397.94 MAD en circulation|
+
+
+
+
+
+relu depuis s3a://lake/gold/graph_analysis/ : 3 lignes
+
+## 7. Les scénarios injectés sont-ils retrouvés ? Combien de faux positifs ?
+
+
+
++----------------+--------+--------------+-------------+-----------------+
+|    anomaly_type|signales|vrais_positifs|faux_positifs|scenario_retrouve|
++----------------+--------+--------------+-------------+-----------------+
+|appareil_partage|       1|             1|            0|              oui|
+|           cycle|       1|             1|            0|              oui|
+|      collecteur|       1|             1|            0|              oui|
+|          chaine|       0|             0|            0|       sans objet|
++----------------+--------+--------------+-------------+-----------------+
+wallets de D-SHARED01 retrouvés : 12/12 | en trop : []
+sources du collecteur retrouvées : 38/40 | autres sources : 0
+sans seuil -> appareils partagés par ≥ 2 wallets : 1 | cycles : 6 | chaînes : 22061
+
+## 8. Comparaison avec GraphX
+wallets comparés : 2054 | écarts in-degré : 0 | écarts out-degré : 0
++-------+--------+---------+-----+------+
+|     id|inDegree|outDegree|gx_in|gx_out|
++-------+--------+---------+-----+------+
+|W-92000|      38|        0|   38|     0|
+|W-10275|       8|        2|    8|     2|
+|W-10764|       8|        1|    8|     1|
+|W-10938|       8|        2|    8|     2|
+|W-11558|       8|        5|    8|     5|
++-------+--------+---------+-----+------+
+only showing top 5 rows
+
+
+
+composantes connexes : GraphFrames 4 | GraphX 4
+Temps GraphX (mesurés dans le programme Scala) :
+|etape                                   |secondes    |
+|construction (comptage sommets + aretes)|9.45607198  |
+|connectedComponents (graphe complet)    |4.989264267 |
+|pageRank (virements, tol=0.0001)        |17.709509375|
+|degres in/out (2 perimetres)            |3.88400646  |
+Temps GraphFrames : degrés complet 1.77 s, degrés virements 1.29 s, connectedComponents 10.31 s
+Top 10 PageRank GraphX (virements) :
+|vid                 |id     |type  |pagerank          |
+|1503094591323285463 |W-92000|wallet|14.946859704048554|
+|-8934088306273725873|W-11190|wallet|10.785274489854922|
+|-304330755937493363 |W-11151|wallet|10.120147531598011|
+|6571869798204855725 |W-11603|wallet|9.532973436841035 |
+|661459080223452185  |W-10898|wallet|9.404475899798086 |
+|4689063620142224230 |W-10136|wallet|9.192001020885337 |
+|2110875541292526486 |W-10929|wallet|8.548759948837207 |
+|4010545723770600829 |W-10828|wallet|8.318502119130017 |
+|3118487460980333783 |W-10487|wallet|7.734531622124455 |
+|-4028614919106163991|W-11338|wallet|7.496292707406545 |
+only showing top 10 rows
+parmi le top 20 PageRank : comptes de scénarios injectés = 1 | comptes normaux = 19
+
+## 9. Visualisation des sous-graphes suspects
+image enregistrée : report/captures/partie6_sous_graphes.png
+
+## 10. Captures à faire AVANT l'arrêt (voir `CAPTURES.md`)
+
+## 11. Arrêt (seulement après les captures)
+session arrêtée

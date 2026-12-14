@@ -1,6 +1,7 @@
 # SahelPay - Plateforme Big Data (Spark, Kafka, GraphX, GraphFrames)
 
-
+Projet du module Ecosysteme Big Data 2 - EMSI, 5e annee IASD (groupe 5), 2026-2027.
+Binome : Hiba NASRI et Malak SABIR.
 
 Chaine : `producer.py -> Kafka -> Spark Structured Streaming -> MinIO (Bronze/Silver/Gold) -> GraphX / GraphFrames`
 
@@ -9,41 +10,44 @@ Chaine : `producer.py -> Kafka -> Spark Structured Streaming -> MinIO (Bronze/Si
 | Jalon | Contenu | Etat |
 |---|---|---|
 | 1 (29/11/2026) | Parties 1 a 3 : cluster, RDD, DataFrames/SQL | termine |
-| 2 (20/12/2026) | Parties 4 a 6 : streaming, pipeline, graphes | en cours |
+| 2 (20/12/2026) | Parties 4 a 6 : streaming, pipeline Bronze/Silver/Gold, graphes | termine |
 
 ## Versions
 
 | Composant | Version |
 |---|---|
-| Spark | 3.5.3 (image `apache/spark:3.5.3-python3`, Java 11, Python 3.8) |
-| PySpark (Jupyter) | 3.5.3 |
-| Kafka | 3.7.0 (mode KRaft) |
-| Delta Lake | 3.2.0 |
-| hadoop-aws / aws-java-sdk-bundle | 3.3.4 / 1.12.262 |
-| spark-sql-kafka | 3.5.3 |
-| MinIO | fork `pgsty/minio:latest` (client `mcli`) |
+| Spark | 3.5.3 (image `apache/spark:3.5.3-python3`, Java 11, Python 3.8, **Scala 2.12.18**) |
+| PySpark (Jupyter) | 3.5.3 (celui de `/opt/spark/python`, identique au cluster) |
+| Kafka | 3.7.0 (mode KRaft) ; connecteur `spark-sql-kafka-0-10_2.12:3.5.3` |
+| Delta Lake | `delta-spark_2.12:3.2.0` |
+| S3A | `hadoop-aws:3.3.4`, `aws-java-sdk-bundle:1.12.262` |
+| GraphFrames | `graphframes:graphframes:0.8.3-spark3.5-s_2.12` (depot https://repos.spark-packages.org) |
+| GraphX | inclus dans Spark 3.5.3 (Scala 2.12) |
+| MinIO | fork `pgsty/minio:latest` (client `mcli` dans le conteneur `minio`) |
+
+Compatibilite : le suffixe `spark3.5-s_2.12` de GraphFrames doit correspondre a la version de Spark (3.5) et de Scala (2.12) du cluster.
+GraphFrames n'est pas sur Maven Central : `scripts/spark_session.py` ajoute le depot spark-packages (`spark.jars.repositories`) et charge le paquet avec `get_spark(..., extra_packages=[...])`. Le module Python `graphframes` est fourni dans le jar.
 
 ## Lancement
 
 ```bash
 docker compose up -d --build     # premiere fois : quelques minutes
-docker compose ps                # tous les services doivent etre "running"
+docker compose ps                # tous les services "running" (kafka-init peut etre "exited (0)")
 ```
 
 | Service | URL |
 |---|---|
 | Spark Master UI | http://localhost:8080 |
-| Spark UI du Driver (pendant un job) | http://localhost:4040 |
+| Spark UI du Driver (pendant un job) | http://localhost:4040 (onglet Structured Streaming : `/StreamingQuery/`) |
 | JupyterLab | http://localhost:8888 |
 | Console MinIO (minioadmin / minioadmin) | http://localhost:9001 |
 
-Le topic Kafka `transactions` (3 partitions) est cree automatiquement.
-Le bucket `lake` se cree dans la console MinIO (http://localhost:9001).
+Le topic Kafka `transactions` (3 partitions) est cree automatiquement. Le bucket `lake` se cree dans la console MinIO.
 
 ## Donnees
 
 ```bash
-# historique (Parties 2 et 3), depuis le conteneur jupyter
+# historique (Parties 2, 3 et 6), depuis le conteneur jupyter
 docker exec jupyter python /workspace/scripts/producer.py --mode file --n 50000
 
 # copie dans MinIO (le client mcli est dans le conteneur minio)
@@ -52,39 +56,65 @@ docker exec minio mcli alias set local http://localhost:9000 minioadmin minioadm
 docker exec minio mcli cp /tmp/transactions_history.jsonl local/lake/bronze/history/
 docker cp data/merchants.json minio:/tmp/
 docker exec minio mcli cp /tmp/merchants.json local/lake/bronze/reference/
-
-# flux temps reel (Parties 4 et 5) : lance depuis le notebook partie4.ipynb,
-# ou a la main :
-docker exec -d jupyter python /workspace/scripts/producer.py --mode kafka --rate 20 --bootstrap kafka:29092
 ```
 
-Verifier le contenu du lac :
+Flux temps reel (Parties 4 et 5) : le producteur est lance par les notebooks (`--mode kafka --rate 20 --bootstrap kafka:29092`).
+En mode Kafka, chaque lancement prefixe ses identifiants (`TX-MMJJhhmm-00000001`) pour que `tx_id` reste unique d'un lancement a l'autre.
+
+Scenarios injectes par le producteur (verifies en Partie 6) : appareil partage `D-SHARED01` (wallets `W-90001..W-90012`), cycle `W-91001 -> W-91002 -> W-91003 -> W-91001`, collecteur `W-92000` (sources `W-92001..W-92040`).
+
+## Ordre d'execution
+
+**Une seule application Spark a la fois** (une session prend les 4 coeurs). Chaque notebook se termine par l'arret des requetes, du producteur puis `spark.stop()` : faire les captures Spark UI **avant** cette derniere cellule. Liste des captures : `CAPTURES.md`.
+
+| Etape | Fichier | Partie | Contenu |
+|---|---|---|---|
+| 1 | `notebooks/partie1.ipynb` | 1 | SparkSession sur le cluster, MinIO, Kafka |
+| 2 | `notebooks/partie2.ipynb` | 2 | RDD : totaux par ville, top 5, lineage, doublons |
+| 3 | `notebooks/partie3.ipynb` | 3 | DataFrames, SQL, jointure, UDF, Parquet partitionne, `explain(True)` |
+| 4 | `notebooks/partie4.ipynb` | 4 | Structured Streaming Kafka : console, Bronze JSON, `complete`, watermark |
+| 5 | `notebooks/partie5.ipynb` | 5 | deduplication, jointure stream-static, Silver Parquet, fenetres, Gold Delta, test de reprise |
+| 6 | `notebooks/partie6_preparation.ipynb` | 6 | sommets / aretes depuis le Silver, export `lake/gold/graph_model/` |
+| 7 | `graphx/run_graphx.sh` (voir ci-dessous) | 6 | GraphX Scala : degres, composantes connexes, PageRank |
+| 8 | `notebooks/partie6_graphframes.ipynb` | 6 | GraphFrames : motifs, anomalies, export, comparaison GraphX, visualisation |
+
+Enchainer les Parties 4 et 5 a moins de 3 h d'intervalle : la Partie 5 relit les messages recents de la Partie 4.
+
+## Lancer le code Scala (GraphX)
 
 ```bash
-docker exec minio mcli ls --recursive local/lake/
+docker exec jupyter bash /workspace/graphx/run_graphx.sh
 ```
 
-## Notebooks (dossier `notebooks/`, dans l'ordre)
+`run_graphx.sh` lance `spark-shell` sur le cluster (`spark://spark-master:7077`) depuis le conteneur jupyter, avec les paquets S3A. `spark-shell` compile `graphx/SahelPayGraphX.scala` a la volee (Scala 2.12 de Spark 3.5.3, pas besoin de sbt), puis `graphx/run_graphx.scala` appelle `SahelPayGraphX.main` et quitte.
+Entree : `lake/gold/graph_model/` ; sortie : `lake/gold/graphx_results/{degrees,components,pagerank,timings}`.
 
-| Notebook | Partie | Contenu |
-|---|---|---|
-| `partie1.ipynb` | 1 | SparkSession sur le cluster, MinIO, Kafka |
-| `partie2.ipynb` | 2 | RDD : totaux par ville, top 5, lineage, doublons |
-| `partie3.ipynb` | 3 | DataFrames, SQL, jointure, UDF, Parquet, `explain(True)` |
-| `partie4.ipynb` | 4 | Structured Streaming depuis Kafka, Bronze, watermark |
+## Organisation du lac (MinIO, bucket `lake`)
 
-Chaque notebook se termine par `spark.stop()` : la session consomme les 4 coeurs du cluster, il faut l'arreter avant d'ouvrir le suivant. Faire les captures Spark UI avant de l'arreter.
+```
+bronze/history/                    historique JSON (Parties 2-3)
+bronze/reference/merchants.json    referentiel commercants
+bronze/transactions_raw/           JSON brut du streaming (Partie 4)
+silver/transactions_history/       historique nettoye, Parquet par city (Partie 3)
+silver/transactions_clean/         streaming nettoye, Parquet par city et event_date (Partie 5)
+gold/kpi_city_10min/               KPI par ville et fenetre de 10 min, Delta (Partie 5)
+gold/graph_model/                  sommets et aretes du graphe (Partie 6)
+gold/graphx_results/               resultats GraphX (Partie 6)
+gold/graph_analysis/               anomalies, Parquet partitionne par anomaly_type (Partie 6)
+checkpoints/                       un checkpoint par requete streaming
+```
 
-## Structure
+## Structure du depot
 
 ```
 docker-compose.yml
 jupyter/Dockerfile       image du Driver (PySpark + Jupyter)
 scripts/                 producer.py, spark_session.py
 notebooks/               un notebook par partie
-graphx/                  code Scala (Partie 6)
+graphx/                  programme Scala GraphX et son lanceur
 data/                    merchants.json, historique genere (ignore par git)
-report/                  rapport PDF
+report/                  rapport, soutenance, captures/
+CAPTURES.md              captures a faire, dans l'ordre
 ```
 
 ## Arret
