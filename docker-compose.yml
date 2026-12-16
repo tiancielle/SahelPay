@@ -107,7 +107,7 @@ services:
       - --ServerApp.token=
       - --ServerApp.password=
 
-  # ----------------------------------------------- Interface de simulation (appli mobile + console)
+  # ----------------------------------------------- Console SahelPay Ops (interface de simulation)
   app:
     build: ./jupyter           # meme image que le Driver : kafka-python et pyarrow deja installes
     container_name: sahelpay-app
