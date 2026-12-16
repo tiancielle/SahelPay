@@ -1,0 +1,273 @@
+=== cellule de code 0
+https://repos.spark-packages.org added as a remote repository with the name: repo-1
+
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+com.amazonaws#aws-java-sdk-bundle added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+graphframes#graphframes added as a dependency
+
+
+
+	:: modules in use:
+	:: evicted modules:
+	org.slf4j#slf4j-api;1.7.16 by [org.slf4j#slf4j-api;2.0.7] in [default]
+	0 artifacts copied, 18 already retrieved (0kB/35ms)
+
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+
+Spark 3.5.3 | GraphFrames graphframes:graphframes:0.8.3-spark3.5-s_2.12 | UI : http://localhost:4040
+=== cellule de code 1
+
+
+
+
+
+
+
+
+
++--------+-----+
+|    type|count|
++--------+-----+
+|  device| 2827|
+|merchant|  300|
+|  wallet| 2054|
++--------+-----+
++------------+------+------------+
+|relationship|aretes|transactions|
++------------+------+------------+
+|        PAYS| 10002|       10095|
+|TRANSFERS_TO|  4480|        4730|
+| USES_DEVICE|  2838|       16489|
++------------+------+------------+
+
+
+arêtes : 17320 | triplets (arêtes avec src et dst connus) : 17320
+
++------------+--------+--------+-----+
+|relationship|type_src|type_dst|count|
++------------+--------+--------+-----+
+|        PAYS|  wallet|merchant|10002|
+|TRANSFERS_TO|  wallet|  wallet| 4480|
+| USES_DEVICE|  wallet|  device| 2838|
++------------+--------+--------+-----+
+
+=== cellule de code 2
+
+
+
+
+temps degrés : graphe complet 3.76 s | virements 3.27 s
+Appareils les plus partagés (in-degré = nb de wallets distincts) :
++----------+------+--------+---------+
+|        id|  type|inDegree|outDegree|
++----------+------+--------+---------+
+|D-SHARED01|device|      12|        0|
+|  D-7d4ed2|device|       1|        0|
+|  D-47a2a1|device|       1|        0|
+|  D-b66edb|device|       1|        0|
+|  D-17e521|device|       1|        0|
++----------+------+--------+---------+
+only showing top 5 rows
+Wallets qui reçoivent des virements du plus grand nombre d'émetteurs distincts :
++-------+--------+---------+
+|     id|inDegree|outDegree|
++-------+--------+---------+
+|W-92000|      38|        0|
+|W-11558|       8|        5|
+|W-10938|       8|        2|
+|W-10764|       8|        1|
+|W-10275|       8|        2|
++-------+--------+---------+
+only showing top 5 rows
+Distribution des in-degrés sur les virements :
++--------+-----+
+|inDegree|count|
++--------+-----+
+|       0|  278|
+|       1|  476|
+|       2|  534|
+|       3|  384|
+|       4|  233|
+|       5|   95|
+|       6|   36|
+|       7|   13|
+|       8|    4|
+|      38|    1|
++--------+-----+
+=== cellule de code 3
+=== cellule de code 4
+
+
+paires (wallet, wallet) partageant un appareil : 66 | temps motif : 2.52 s
+
+appareils partagés par ≥ 2 wallets (sans seuil) : 1
+
++----------+------------------------------------------------------------------------------------------------------------+----------+
+|device    |wallets                                                                                                     |nb_wallets|
++----------+------------------------------------------------------------------------------------------------------------+----------+
+|D-SHARED01|[W-90001, W-90002, W-90003, W-90004, W-90005, W-90006, W-90007, W-90008, W-90009, W-90010, W-90011, W-90012]|12        |
++----------+------------------------------------------------------------------------------------------------------------+----------+
+=== cellule de code 5
+
+
+cycles A→B→C→A (sans seuil) : 6 | temps motif : 2.65 s
++-------+-------+-------+---------+-----------+
+|a      |b      |c      |nb_tx_min|montant_mad|
++-------+-------+-------+---------+-----------+
+|W-91001|W-91002|W-91003|47       |142397.94  |
+|W-10188|W-11873|W-11748|1        |2162.51    |
+|W-10164|W-10696|W-11959|1        |444.52     |
+|W-10689|W-11853|W-11042|1        |190.1      |
+|W-10622|W-11902|W-11225|1        |358.52     |
+|W-10695|W-10756|W-11140|1        |524.76     |
++-------+-------+-------+---------+-----------+
+=== cellule de code 6
+
+
+
+chaînes (sans seuil) : 22061 | temps motif : 3.34 s
+chaînes au-dessus du seuil : 0
+arêtes TRANSFERS_TO >= seuil : 22 | arêtes PAYS >= seuil : 20
+chaînes dont le virement seul dépasse le seuil : 97 | dont le paiement seul dépasse le seuil : 49
++---+---+--------+--------+-----------------+-----------------+
+|a  |b  |merchant|category|montant_virements|montant_paiements|
++---+---+--------+--------+-----------------+-----------------+
++---+---+--------+--------+-----------------+-----------------+
+=== cellule de code 7
++-------+------------+-----+-----------+-------------+
+|     id|nb_emetteurs|nb_tx|montant_mad|montant_moyen|
++-------+------------+-----+-----------+-------------+
+|W-92000|          38|  145|    4237.09|        29.22|
+|W-10938|           8|    8|    1518.78|       189.85|
+|W-11558|           8|    8|    1736.81|        217.1|
+|W-10275|           8|    8|    2152.31|       269.04|
+|W-10764|           8|    8|    1701.77|       212.72|
++-------+------------+-----+-----------+-------------+
+only showing top 5 rows
++-------+------------+-----+-----------+-------------+
+|     id|nb_emetteurs|nb_tx|montant_mad|montant_moyen|
++-------+------------+-----+-----------+-------------+
+|W-92000|          38|  145|    4237.09|        29.22|
++-------+------------+-----+-----------+-------------+
+=== cellule de code 8
+
+
+
+
+
++----------------+-----+
+|    anomaly_type|count|
++----------------+-----+
+|appareil_partage|    1|
+|      collecteur|    1|
+|           cycle|    1|
++----------------+-----+
++----------------+-------------------------------+------------------------------------------------------------------------------------------------------------+------+------------------------------------+--------------------------------------------+
+|anomaly_type    |entity_id                      |wallets                                                                                                     |valeur|regle                               |motif                                       |
++----------------+-------------------------------+------------------------------------------------------------------------------------------------------------+------+------------------------------------+--------------------------------------------+
+|appareil_partage|D-SHARED01                     |[W-90001, W-90002, W-90003, W-90004, W-90005, W-90006, W-90007, W-90008, W-90009, W-90010, W-90011, W-90012]|12.0  |nb_wallets >= 3                     |appareil utilisé par 12 wallets distincts   |
+|collecteur      |W-92000                        |[W-92000]                                                                                                   |38.0  |émetteurs >= 20 et moyenne < 100 MAD|38 émetteurs, moyenne 29.22 MAD             |
+|cycle           |W-91001>W-91002>W-91003>W-91001|[W-91001, W-91002, W-91003]                                                                                 |47.0  |chaque arête >= 3 virements         |circuit répété, 142397.94 MAD en circulation|
++----------------+-------------------------------+------------------------------------------------------------------------------------------------------------+------+------------------------------------+--------------------------------------------+
+
+
+
+
+
+
+
+
+
+
+relu depuis s3a://lake/gold/graph_analysis/ : 3 lignes
+=== cellule de code 9
+
+
+
+
+
+
+
+
+
++----------------+--------+--------------+-------------+-----------------+
+|    anomaly_type|signales|vrais_positifs|faux_positifs|scenario_retrouve|
++----------------+--------+--------------+-------------+-----------------+
+|appareil_partage|       1|             1|            0|              oui|
+|           cycle|       1|             1|            0|              oui|
+|      collecteur|       1|             1|            0|              oui|
+|          chaine|       0|             0|            0|       sans objet|
++----------------+--------+--------------+-------------+-----------------+
+
+wallets de D-SHARED01 retrouvés : 12/12 | en trop : []
+sources du collecteur retrouvées : 38/40 | autres sources : 0
+
+
+sans seuil -> appareils partagés par ≥ 2 wallets : 1 | cycles : 6 | chaînes : 22061
+=== cellule de code 10
+
+
+
+
+
+
+wallets comparés : 2054 | écarts in-degré : 0 | écarts out-degré : 0
++-------+--------+---------+-----+------+
+|     id|inDegree|outDegree|gx_in|gx_out|
++-------+--------+---------+-----+------+
+|W-92000|      38|        0|   38|     0|
+|W-10275|       8|        2|    8|     2|
+|W-10764|       8|        1|    8|     1|
+|W-10938|       8|        2|    8|     2|
+|W-11558|       8|        5|    8|     5|
++-------+--------+---------+-----+------+
+only showing top 5 rows
+
+
+
+
+
+
+
+
+
+
+
+
+
+composantes connexes : GraphFrames 4 | GraphX 4
+Temps GraphX (mesurés dans le programme Scala) :
++----------------------------------------+------------+
+|etape                                   |secondes    |
++----------------------------------------+------------+
+|construction (comptage sommets + aretes)|9.45607198  |
+|connectedComponents (graphe complet)    |4.989264267 |
+|pageRank (virements, tol=0.0001)        |17.709509375|
+|degres in/out (2 perimetres)            |3.88400646  |
++----------------------------------------+------------+
+Temps GraphFrames : degrés complet 3.76 s, degrés virements 3.27 s, connectedComponents 23.90 s
+Top 10 PageRank GraphX (virements) :
++--------------------+-------+------+------------------+
+|vid                 |id     |type  |pagerank          |
++--------------------+-------+------+------------------+
+|1503094591323285463 |W-92000|wallet|14.946859704048554|
+|-8934088306273725873|W-11190|wallet|10.785274489854922|
+|-304330755937493363 |W-11151|wallet|10.120147531598011|
+|6571869798204855725 |W-11603|wallet|9.532973436841035 |
+|661459080223452185  |W-10898|wallet|9.404475899798086 |
+|4689063620142224230 |W-10136|wallet|9.192001020885337 |
+|2110875541292526486 |W-10929|wallet|8.548759948837207 |
+|4010545723770600829 |W-10828|wallet|8.318502119130017 |
+|3118487460980333783 |W-10487|wallet|7.734531622124455 |
+|-4028614919106163991|W-11338|wallet|7.496292707406545 |
++--------------------+-------+------+------------------+
+only showing top 10 rows
+parmi le top 20 PageRank : comptes de scénarios injectés = 1 | comptes normaux = 19
+=== cellule de code 11
+image enregistrée : report/captures/partie6_sous_graphes.png
+=== cellule de code 12
+session arrêtée

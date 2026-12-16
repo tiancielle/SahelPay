@@ -1,0 +1,4 @@
+[2026-12-16 13:47:42 UTC]     0B STANDARD _SUCCESS
+[2026-12-16 13:47:42 UTC] 2.0KiB STANDARD anomaly_type=appareil_partage/part-00004-56a71d57-06ad-4d4f-85d0-2932f3864a3d.c000.snappy.parquet
+[2026-12-16 13:47:42 UTC] 2.0KiB STANDARD anomaly_type=collecteur/part-00018-56a71d57-06ad-4d4f-85d0-2932f3864a3d.c000.snappy.parquet
+[2026-12-16 13:47:42 UTC] 2.2KiB STANDARD anomaly_type=cycle/part-00010-56a71d57-06ad-4d4f-85d0-2932f3864a3d.c000.snappy.parquet

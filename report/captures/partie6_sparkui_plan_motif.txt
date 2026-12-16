@@ -1,0 +1,718 @@
+== Physical Plan ==
+AdaptiveSparkPlan (87)
++- == Final Plan ==
+   * Project (84)
+   +- * Filter (83)
+      +- TableCacheQueryStage (82), Statistics(sizeInBytes=230.0 B, rowCount=1)
+         +- InMemoryTableScan (1)
+               +- InMemoryRelation (2)
+                     +- AdaptiveSparkPlan (81)
+                     +- == Final Plan ==
+                        * Project (53)
+                        +- ObjectHashAggregate (52)
+                           +- ShuffleQueryStage (51), Statistics(sizeInBytes=496.0 B, rowCount=2)
+                              +- Exchange (50)
+                                 +- ObjectHashAggregate (49)
+                                    +- * Generate (48)
+                                       +- * Project (47)
+                                          +- * BroadcastHashJoin Inner BuildRight (46)
+                                             :- * Project (38)
+                                             :  +- * BroadcastHashJoin Inner BuildRight (37)
+                                             :     :- * Project (29)
+                                             :     :  +- * BroadcastHashJoin Inner BuildRight (28)
+                                             :     :     :- * Project (20)
+                                             :     :     :  +- * BroadcastHashJoin Inner BuildRight (19)
+                                             :     :     :     :- * Project (9)
+                                             :     :     :     :  +- * Filter (8)
+                                             :     :     :     :     +- TableCacheQueryStage (7), Statistics(sizeInBytes=1086.3 KiB, rowCount=1.73E+4)
+                                             :     :     :     :        +- InMemoryTableScan (3)
+                                             :     :     :     :              +- InMemoryRelation (4)
+                                             :     :     :     :                    +- * ColumnarToRow (6)
+                                             :     :     :     :                       +- Scan parquet  (5)
+                                             :     :     :     +- BroadcastQueryStage (18), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                             :     :     :        +- BroadcastExchange (17)
+                                             :     :     :           +- * Project (16)
+                                             :     :     :              +- * Filter (15)
+                                             :     :     :                 +- TableCacheQueryStage (14), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                             :     :     :                    +- InMemoryTableScan (10)
+                                             :     :     :                          +- InMemoryRelation (11)
+                                             :     :     :                                +- * ColumnarToRow (13)
+                                             :     :     :                                   +- Scan parquet  (12)
+                                             :     :     +- BroadcastQueryStage (27), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                             :     :        +- BroadcastExchange (26)
+                                             :     :           +- * Project (25)
+                                             :     :              +- * Filter (24)
+                                             :     :                 +- TableCacheQueryStage (23), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                             :     :                    +- InMemoryTableScan (21)
+                                             :     :                          +- InMemoryRelation (22)
+                                             :     :                                +- * ColumnarToRow (13)
+                                             :     :                                   +- Scan parquet  (12)
+                                             :     +- BroadcastQueryStage (36), Statistics(sizeInBytes=1152.0 KiB, rowCount=2.84E+3)
+                                             :        +- BroadcastExchange (35)
+                                             :           +- * Project (34)
+                                             :              +- * Filter (33)
+                                             :                 +- TableCacheQueryStage (32), Statistics(sizeInBytes=1086.3 KiB, rowCount=1.73E+4)
+                                             :                    +- InMemoryTableScan (30)
+                                             :                          +- InMemoryRelation (31)
+                                             :                                +- * ColumnarToRow (6)
+                                             :                                   +- Scan parquet  (5)
+                                             +- BroadcastQueryStage (45), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                                +- BroadcastExchange (44)
+                                                   +- * Project (43)
+                                                      +- * Filter (42)
+                                                         +- TableCacheQueryStage (41), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                                            +- InMemoryTableScan (39)
+                                                                  +- InMemoryRelation (40)
+                                                                        +- * ColumnarToRow (13)
+                                                                           +- Scan parquet  (12)
+                     +- == Initial Plan ==
+                        Project (80)
+                        +- ObjectHashAggregate (79)
+                           +- Exchange (78)
+                              +- ObjectHashAggregate (77)
+                                 +- Generate (76)
+                                    +- Project (75)
+                                       +- BroadcastHashJoin Inner BuildRight (74)
+                                          :- Project (70)
+                                          :  +- BroadcastHashJoin Inner BuildRight (69)
+                                          :     :- Project (65)
+                                          :     :  +- BroadcastHashJoin Inner BuildRight (64)
+                                          :     :     :- Project (60)
+                                          :     :     :  +- BroadcastHashJoin Inner BuildRight (59)
+                                          :     :     :     :- Project (55)
+                                          :     :     :     :  +- Filter (54)
+                                          :     :     :     :     +- InMemoryTableScan (3)
+                                          :     :     :     :           +- InMemoryRelation (4)
+                                          :     :     :     :                 +- * ColumnarToRow (6)
+                                          :     :     :     :                    +- Scan parquet  (5)
+                                          :     :     :     +- BroadcastExchange (58)
+                                          :     :     :        +- Project (57)
+                                          :     :     :           +- Filter (56)
+                                          :     :     :              +- InMemoryTableScan (10)
+                                          :     :     :                    +- InMemoryRelation (11)
+                                          :     :     :                          +- * ColumnarToRow (13)
+                                          :     :     :                             +- Scan parquet  (12)
+                                          :     :     +- BroadcastExchange (63)
+                                          :     :        +- Project (62)
+                                          :     :           +- Filter (61)
+                                          :     :              +- InMemoryTableScan (21)
+                                          :     :                    +- InMemoryRelation (22)
+                                          :     :                          +- * ColumnarToRow (13)
+                                          :     :                             +- Scan parquet  (12)
+                                          :     +- BroadcastExchange (68)
+                                          :        +- Project (67)
+                                          :           +- Filter (66)
+                                          :              +- InMemoryTableScan (30)
+                                          :                    +- InMemoryRelation (31)
+                                          :                          +- * ColumnarToRow (6)
+                                          :                             +- Scan parquet  (5)
+                                          +- BroadcastExchange (73)
+                                             +- Project (72)
+                                                +- Filter (71)
+                                                   +- InMemoryTableScan (39)
+                                                         +- InMemoryRelation (40)
+                                                               +- * ColumnarToRow (13)
+                                                                  +- Scan parquet  (12)
++- == Initial Plan ==
+   TakeOrderedAndProject (86)
+   +- Filter (85)
+      +- InMemoryTableScan (1)
+            +- InMemoryRelation (2)
+                  +- AdaptiveSparkPlan (81)
+                  +- == Final Plan ==
+                     * Project (53)
+                     +- ObjectHashAggregate (52)
+                        +- ShuffleQueryStage (51), Statistics(sizeInBytes=496.0 B, rowCount=2)
+                           +- Exchange (50)
+                              +- ObjectHashAggregate (49)
+                                 +- * Generate (48)
+                                    +- * Project (47)
+                                       +- * BroadcastHashJoin Inner BuildRight (46)
+                                          :- * Project (38)
+                                          :  +- * BroadcastHashJoin Inner BuildRight (37)
+                                          :     :- * Project (29)
+                                          :     :  +- * BroadcastHashJoin Inner BuildRight (28)
+                                          :     :     :- * Project (20)
+                                          :     :     :  +- * BroadcastHashJoin Inner BuildRight (19)
+                                          :     :     :     :- * Project (9)
+                                          :     :     :     :  +- * Filter (8)
+                                          :     :     :     :     +- TableCacheQueryStage (7), Statistics(sizeInBytes=1086.3 KiB, rowCount=1.73E+4)
+                                          :     :     :     :        +- InMemoryTableScan (3)
+                                          :     :     :     :              +- InMemoryRelation (4)
+                                          :     :     :     :                    +- * ColumnarToRow (6)
+                                          :     :     :     :                       +- Scan parquet  (5)
+                                          :     :     :     +- BroadcastQueryStage (18), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                          :     :     :        +- BroadcastExchange (17)
+                                          :     :     :           +- * Project (16)
+                                          :     :     :              +- * Filter (15)
+                                          :     :     :                 +- TableCacheQueryStage (14), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                          :     :     :                    +- InMemoryTableScan (10)
+                                          :     :     :                          +- InMemoryRelation (11)
+                                          :     :     :                                +- * ColumnarToRow (13)
+                                          :     :     :                                   +- Scan parquet  (12)
+                                          :     :     +- BroadcastQueryStage (27), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                          :     :        +- BroadcastExchange (26)
+                                          :     :           +- * Project (25)
+                                          :     :              +- * Filter (24)
+                                          :     :                 +- TableCacheQueryStage (23), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                          :     :                    +- InMemoryTableScan (21)
+                                          :     :                          +- InMemoryRelation (22)
+                                          :     :                                +- * ColumnarToRow (13)
+                                          :     :                                   +- Scan parquet  (12)
+                                          :     +- BroadcastQueryStage (36), Statistics(sizeInBytes=1152.0 KiB, rowCount=2.84E+3)
+                                          :        +- BroadcastExchange (35)
+                                          :           +- * Project (34)
+                                          :              +- * Filter (33)
+                                          :                 +- TableCacheQueryStage (32), Statistics(sizeInBytes=1086.3 KiB, rowCount=1.73E+4)
+                                          :                    +- InMemoryTableScan (30)
+                                          :                          +- InMemoryRelation (31)
+                                          :                                +- * ColumnarToRow (6)
+                                          :                                   +- Scan parquet  (5)
+                                          +- BroadcastQueryStage (45), Statistics(sizeInBytes=1280.0 KiB, rowCount=5.18E+3)
+                                             +- BroadcastExchange (44)
+                                                +- * Project (43)
+                                                   +- * Filter (42)
+                                                      +- TableCacheQueryStage (41), Statistics(sizeInBytes=220.3 KiB, rowCount=5.18E+3)
+                                                         +- InMemoryTableScan (39)
+                                                               +- InMemoryRelation (40)
+                                                                     +- * ColumnarToRow (13)
+                                                                        +- Scan parquet  (12)
+                  +- == Initial Plan ==
+                     Project (80)
+                     +- ObjectHashAggregate (79)
+                        +- Exchange (78)
+                           +- ObjectHashAggregate (77)
+                              +- Generate (76)
+                                 +- Project (75)
+                                    +- BroadcastHashJoin Inner BuildRight (74)
+                                       :- Project (70)
+                                       :  +- BroadcastHashJoin Inner BuildRight (69)
+                                       :     :- Project (65)
+                                       :     :  +- BroadcastHashJoin Inner BuildRight (64)
+                                       :     :     :- Project (60)
+                                       :     :     :  +- BroadcastHashJoin Inner BuildRight (59)
+                                       :     :     :     :- Project (55)
+                                       :     :     :     :  +- Filter (54)
+                                       :     :     :     :     +- InMemoryTableScan (3)
+                                       :     :     :     :           +- InMemoryRelation (4)
+                                       :     :     :     :                 +- * ColumnarToRow (6)
+                                       :     :     :     :                    +- Scan parquet  (5)
+                                       :     :     :     +- BroadcastExchange (58)
+                                       :     :     :        +- Project (57)
+                                       :     :     :           +- Filter (56)
+                                       :     :     :              +- InMemoryTableScan (10)
+                                       :     :     :                    +- InMemoryRelation (11)
+                                       :     :     :                          +- * ColumnarToRow (13)
+                                       :     :     :                             +- Scan parquet  (12)
+                                       :     :     +- BroadcastExchange (63)
+                                       :     :        +- Project (62)
+                                       :     :           +- Filter (61)
+                                       :     :              +- InMemoryTableScan (21)
+                                       :     :                    +- InMemoryRelation (22)
+                                       :     :                          +- * ColumnarToRow (13)
+                                       :     :                             +- Scan parquet  (12)
+                                       :     +- BroadcastExchange (68)
+                                       :        +- Project (67)
+                                       :           +- Filter (66)
+                                       :              +- InMemoryTableScan (30)
+                                       :                    +- InMemoryRelation (31)
+                                       :                          +- * ColumnarToRow (6)
+                                       :                             +- Scan parquet  (5)
+                                       +- BroadcastExchange (73)
+                                          +- Project (72)
+                                             +- Filter (71)
+                                                +- InMemoryTableScan (39)
+                                                      +- InMemoryRelation (40)
+                                                            +- * ColumnarToRow (13)
+                                                               +- Scan parquet  (12)
+
+
+(1) InMemoryTableScan
+Output [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Arguments: [device#3327, wallets#3343, nb_wallets#3346], [(nb_wallets#3346 >= 3)]
+
+(2) InMemoryRelation
+Arguments: [device#3327, wallets#3343, nb_wallets#3346], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),AdaptiveSparkPlan isFinalPlan=true
++- == Final Plan ==
+   *(6) Project [device#3327, wallets#3343, size(wallets#3343, true) AS nb_wallets#3346]
+   +- ObjectHashAggregate(keys=[device#3327], functions=[collect_set(wallet#3337, 0, 0)], output=[device#3327, wallets#3343])
+      +- ShuffleQueryStage 9
+         +- Exchange hashpartitioning(device#3327, 8), ENSURE_REQUIREMENTS, [plan_id=3092]
+            +- ObjectHashAggregate(keys=[device#3327], functions=[partial_collect_set(wallet#3337, 0, 0)], output=[device#3327, buf#3849])
+               +- *(5) Generate explode(array(w1#3328, w2#3329)), [device#3327], false, [wallet#3337]
+                  +- *(5) Project [_extract_id#3681 AS device#3327, _extract_id#3682 AS w1#3328, _extract_id#3677 AS w2#3329]
+                     +- *(5) BroadcastHashJoin [_extract_src#3671], [_extract_id#3677], Inner, BuildRight, (_extract_id#3682 < _extract_id#3677), false
+                        :- *(5) Project [_extract_id#3682, _extract_id#3681, _extract_src#3671]
+                        :  +- *(5) BroadcastHashJoin [_extract_id#3681], [_extract_dst#3672], Inner, BuildRight, (_extract_id#3682 < _extract_src#3671), false
+                        :     :- *(5) Project [_extract_id#3682, _extract_id#3681]
+                        :     :  +- *(5) BroadcastHashJoin [_extract_dst#3684], [_extract_id#3681], Inner, BuildRight, false
+                        :     :     :- *(5) Project [_extract_dst#3684, _extract_id#3682]
+                        :     :     :  +- *(5) BroadcastHashJoin [_extract_src#3685], [_extract_id#3682], Inner, BuildRight, false
+                        :     :     :     :- *(5) Project [dst#43 AS _extract_dst#3684, src#42 AS _extract_src#3685]
+                        :     :     :     :  +- *(5) Filter (((isnotnull(relationship#44) AND (relationship#44 = USES_DEVICE)) AND isnotnull(src#42)) AND isnotnull(dst#43))
+                        :     :     :     :     +- TableCacheQueryStage 0
+                        :     :     :     :        +- InMemoryTableScan [dst#43, relationship#44, src#42], [isnotnull(relationship#44), (relationship#44 = USES_DEVICE), isnotnull(src#42), isnotnull(dst#43)]
+                        :     :     :     :              +- InMemoryRelation [src#42, dst#43, relationship#44, nb_tx#45L, montant_mad#46, src_vid#47L, dst_vid#48L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                        :     :     :     :                    +- *(1) ColumnarToRow
+                        :     :     :     :                       +- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+                        :     :     :     +- BroadcastQueryStage 5
+                        :     :     :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2717]
+                        :     :     :           +- *(1) Project [id#0 AS _extract_id#3682]
+                        :     :     :              +- *(1) Filter isnotnull(id#0)
+                        :     :     :                 +- TableCacheQueryStage 1
+                        :     :     :                    +- InMemoryTableScan [id#0], [isnotnull(id#0)]
+                        :     :     :                          +- InMemoryRelation [id#0, type#1, name#2, category#3, city#4, vid#5L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                        :     :     :                                +- *(1) ColumnarToRow
+                        :     :     :                                   +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+                        :     :     +- BroadcastQueryStage 6
+                        :     :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2825]
+                        :     :           +- *(2) Project [id#3264 AS _extract_id#3681]
+                        :     :              +- *(2) Filter isnotnull(id#3264)
+                        :     :                 +- TableCacheQueryStage 2
+                        :     :                    +- InMemoryTableScan [id#3264], [isnotnull(id#3264)]
+                        :     :                          +- InMemoryRelation [id#3264, type#3265, name#3266, category#3267, city#3268, vid#3269L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                        :     :                                +- *(1) ColumnarToRow
+                        :     :                                   +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+                        :     +- BroadcastQueryStage 7
+                        :        +- BroadcastExchange HashedRelationBroadcastMode(List(input[1, string, true]),false), [plan_id=2839]
+                        :           +- *(3) Project [src#3283 AS _extract_src#3671, dst#3284 AS _extract_dst#3672]
+                        :              +- *(3) Filter (((isnotnull(relationship#3285) AND (relationship#3285 = USES_DEVICE)) AND isnotnull(dst#3284)) AND isnotnull(src#3283))
+                        :                 +- TableCacheQueryStage 3
+                        :                    +- InMemoryTableScan [dst#3284, relationship#3285, src#3283], [isnotnull(relationship#3285), (relationship#3285 = USES_DEVICE), isnotnull(dst#3284), isnotnull(src#3283)]
+                        :                          +- InMemoryRelation [src#3283, dst#3284, relationship#3285, nb_tx#3286L, montant_mad#3287, src_vid#3288L, dst_vid#3289L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                        :                                +- *(1) ColumnarToRow
+                        :                                   +- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+                        +- BroadcastQueryStage 8
+                           +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2853]
+                              +- *(4) Project [id#3301 AS _extract_id#3677]
+                                 +- *(4) Filter isnotnull(id#3301)
+                                    +- TableCacheQueryStage 4
+                                       +- InMemoryTableScan [id#3301], [isnotnull(id#3301)]
+                                             +- InMemoryRelation [id#3301, type#3302, name#3303, category#3304, city#3305, vid#3306L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                                   +- *(1) ColumnarToRow
+                                                      +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
++- == Initial Plan ==
+   Project [device#3327, wallets#3343, size(wallets#3343, true) AS nb_wallets#3346]
+   +- ObjectHashAggregate(keys=[device#3327], functions=[collect_set(wallet#3337, 0, 0)], output=[device#3327, wallets#3343])
+      +- Exchange hashpartitioning(device#3327, 8), ENSURE_REQUIREMENTS, [plan_id=1877]
+         +- ObjectHashAggregate(keys=[device#3327], functions=[partial_collect_set(wallet#3337, 0, 0)], output=[device#3327, buf#3849])
+            +- Generate explode(array(w1#3328, w2#3329)), [device#3327], false, [wallet#3337]
+               +- Project [_extract_id#3681 AS device#3327, _extract_id#3682 AS w1#3328, _extract_id#3677 AS w2#3329]
+                  +- BroadcastHashJoin [_extract_src#3671], [_extract_id#3677], Inner, BuildRight, (_extract_id#3682 < _extract_id#3677), false
+                     :- Project [_extract_id#3682, _extract_id#3681, _extract_src#3671]
+                     :  +- BroadcastHashJoin [_extract_id#3681], [_extract_dst#3672], Inner, BuildRight, (_extract_id#3682 < _extract_src#3671), false
+                     :     :- Project [_extract_id#3682, _extract_id#3681]
+                     :     :  +- BroadcastHashJoin [_extract_dst#3684], [_extract_id#3681], Inner, BuildRight, false
+                     :     :     :- Project [_extract_dst#3684, _extract_id#3682]
+                     :     :     :  +- BroadcastHashJoin [_extract_src#3685], [_extract_id#3682], Inner, BuildRight, false
+                     :     :     :     :- Project [dst#43 AS _extract_dst#3684, src#42 AS _extract_src#3685]
+                     :     :     :     :  +- Filter (((isnotnull(relationship#44) AND (relationship#44 = USES_DEVICE)) AND isnotnull(src#42)) AND isnotnull(dst#43))
+                     :     :     :     :     +- InMemoryTableScan [dst#43, relationship#44, src#42], [isnotnull(relationship#44), (relationship#44 = USES_DEVICE), isnotnull(src#42), isnotnull(dst#43)]
+                     :     :     :     :           +- InMemoryRelation [src#42, dst#43, relationship#44, nb_tx#45L, montant_mad#46, src_vid#47L, dst_vid#48L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :     :     :     :                 +- *(1) ColumnarToRow
+                     :     :     :     :                    +- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+                     :     :     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1859]
+                     :     :     :        +- Project [id#0 AS _extract_id#3682]
+                     :     :     :           +- Filter isnotnull(id#0)
+                     :     :     :              +- InMemoryTableScan [id#0], [isnotnull(id#0)]
+                     :     :     :                    +- InMemoryRelation [id#0, type#1, name#2, category#3, city#4, vid#5L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :     :     :                          +- *(1) ColumnarToRow
+                     :     :     :                             +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+                     :     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1863]
+                     :     :        +- Project [id#3264 AS _extract_id#3681]
+                     :     :           +- Filter isnotnull(id#3264)
+                     :     :              +- InMemoryTableScan [id#3264], [isnotnull(id#3264)]
+                     :     :                    +- InMemoryRelation [id#3264, type#3265, name#3266, category#3267, city#3268, vid#3269L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :     :                          +- *(1) ColumnarToRow
+                     :     :                             +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+                     :     +- BroadcastExchange HashedRelationBroadcastMode(List(input[1, string, true]),false), [plan_id=1867]
+                     :        +- Project [src#3283 AS _extract_src#3671, dst#3284 AS _extract_dst#3672]
+                     :           +- Filter (((isnotnull(relationship#3285) AND (relationship#3285 = USES_DEVICE)) AND isnotnull(dst#3284)) AND isnotnull(src#3283))
+                     :              +- InMemoryTableScan [dst#3284, relationship#3285, src#3283], [isnotnull(relationship#3285), (relationship#3285 = USES_DEVICE), isnotnull(dst#3284), isnotnull(src#3283)]
+                     :                    +- InMemoryRelation [src#3283, dst#3284, relationship#3285, nb_tx#3286L, montant_mad#3287, src_vid#3288L, dst_vid#3289L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                     :                          +- *(1) ColumnarToRow
+                     :                             +- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+                     +- BroadcastExchange HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1871]
+                        +- Project [id#3301 AS _extract_id#3677]
+                           +- Filter isnotnull(id#3301)
+                              +- InMemoryTableScan [id#3301], [isnotnull(id#3301)]
+                                    +- InMemoryRelation [id#3301, type#3302, name#3303, category#3304, city#3305, vid#3306L], StorageLevel(disk, memory, deserialized, 1 replicas)
+                                          +- *(1) ColumnarToRow
+                                             +- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+,None)
+
+(3) InMemoryTableScan
+Output [3]: [dst#43, relationship#44, src#42]
+Arguments: [dst#43, relationship#44, src#42], [isnotnull(relationship#44), (relationship#44 = USES_DEVICE), isnotnull(src#42), isnotnull(dst#43)]
+
+(4) InMemoryRelation
+Arguments: [src#42, dst#43, relationship#44, nb_tx#45L, montant_mad#46, src_vid#47L, dst_vid#48L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+,None)
+
+(5) Scan parquet 
+Output [7]: [src#42, dst#43, relationship#44, nb_tx#45L, montant_mad#46, src_vid#47L, dst_vid#48L]
+Batched: true
+Location: InMemoryFileIndex [s3a://lake/gold/graph_model/edges]
+ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,dst_vid:bigint>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [7]: [src#42, dst#43, relationship#44, nb_tx#45L, montant_mad#46, src_vid#47L, dst_vid#48L]
+
+(7) TableCacheQueryStage
+Output [3]: [dst#43, relationship#44, src#42]
+Arguments: 0
+
+(8) Filter [codegen id : 5]
+Input [3]: [dst#43, relationship#44, src#42]
+Condition : (((isnotnull(relationship#44) AND (relationship#44 = USES_DEVICE)) AND isnotnull(src#42)) AND isnotnull(dst#43))
+
+(9) Project [codegen id : 5]
+Output [2]: [dst#43 AS _extract_dst#3684, src#42 AS _extract_src#3685]
+Input [3]: [dst#43, relationship#44, src#42]
+
+(10) InMemoryTableScan
+Output [1]: [id#0]
+Arguments: [id#0], [isnotnull(id#0)]
+
+(11) InMemoryRelation
+Arguments: [id#0, type#1, name#2, category#3, city#4, vid#5L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+,None)
+
+(12) Scan parquet 
+Output [6]: [id#0, type#1, name#2, category#3, city#4, vid#5L]
+Batched: true
+Location: InMemoryFileIndex [s3a://lake/gold/graph_model/vertices]
+ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+
+(13) ColumnarToRow [codegen id : 1]
+Input [6]: [id#0, type#1, name#2, category#3, city#4, vid#5L]
+
+(14) TableCacheQueryStage
+Output [1]: [id#0]
+Arguments: 1
+
+(15) Filter [codegen id : 1]
+Input [1]: [id#0]
+Condition : isnotnull(id#0)
+
+(16) Project [codegen id : 1]
+Output [1]: [id#0 AS _extract_id#3682]
+Input [1]: [id#0]
+
+(17) BroadcastExchange
+Input [1]: [_extract_id#3682]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2717]
+
+(18) BroadcastQueryStage
+Output [1]: [_extract_id#3682]
+Arguments: 5
+
+(19) BroadcastHashJoin [codegen id : 5]
+Left keys [1]: [_extract_src#3685]
+Right keys [1]: [_extract_id#3682]
+Join type: Inner
+Join condition: None
+
+(20) Project [codegen id : 5]
+Output [2]: [_extract_dst#3684, _extract_id#3682]
+Input [3]: [_extract_dst#3684, _extract_src#3685, _extract_id#3682]
+
+(21) InMemoryTableScan
+Output [1]: [id#3264]
+Arguments: [id#3264], [isnotnull(id#3264)]
+
+(22) InMemoryRelation
+Arguments: [id#3264, type#3265, name#3266, category#3267, city#3268, vid#3269L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+,None)
+
+(23) TableCacheQueryStage
+Output [1]: [id#3264]
+Arguments: 2
+
+(24) Filter [codegen id : 2]
+Input [1]: [id#3264]
+Condition : isnotnull(id#3264)
+
+(25) Project [codegen id : 2]
+Output [1]: [id#3264 AS _extract_id#3681]
+Input [1]: [id#3264]
+
+(26) BroadcastExchange
+Input [1]: [_extract_id#3681]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2825]
+
+(27) BroadcastQueryStage
+Output [1]: [_extract_id#3681]
+Arguments: 6
+
+(28) BroadcastHashJoin [codegen id : 5]
+Left keys [1]: [_extract_dst#3684]
+Right keys [1]: [_extract_id#3681]
+Join type: Inner
+Join condition: None
+
+(29) Project [codegen id : 5]
+Output [2]: [_extract_id#3682, _extract_id#3681]
+Input [3]: [_extract_dst#3684, _extract_id#3682, _extract_id#3681]
+
+(30) InMemoryTableScan
+Output [3]: [dst#3284, relationship#3285, src#3283]
+Arguments: [dst#3284, relationship#3285, src#3283], [isnotnull(relationship#3285), (relationship#3285 = USES_DEVICE), isnotnull(dst#3284), isnotnull(src#3283)]
+
+(31) InMemoryRelation
+Arguments: [src#3283, dst#3284, relationship#3285, nb_tx#3286L, montant_mad#3287, src_vid#3288L, dst_vid#3289L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [src#42,dst#43,relationship#44,nb_tx#45L,montant_mad#46,src_vid#47L,dst_vid#48L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/edges], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<src:string,dst:string,relationship:string,nb_tx:bigint,montant_mad:double,src_vid:bigint,d...
+,None)
+
+(32) TableCacheQueryStage
+Output [3]: [dst#3284, relationship#3285, src#3283]
+Arguments: 3
+
+(33) Filter [codegen id : 3]
+Input [3]: [dst#3284, relationship#3285, src#3283]
+Condition : (((isnotnull(relationship#3285) AND (relationship#3285 = USES_DEVICE)) AND isnotnull(dst#3284)) AND isnotnull(src#3283))
+
+(34) Project [codegen id : 3]
+Output [2]: [src#3283 AS _extract_src#3671, dst#3284 AS _extract_dst#3672]
+Input [3]: [dst#3284, relationship#3285, src#3283]
+
+(35) BroadcastExchange
+Input [2]: [_extract_src#3671, _extract_dst#3672]
+Arguments: HashedRelationBroadcastMode(List(input[1, string, true]),false), [plan_id=2839]
+
+(36) BroadcastQueryStage
+Output [2]: [_extract_src#3671, _extract_dst#3672]
+Arguments: 7
+
+(37) BroadcastHashJoin [codegen id : 5]
+Left keys [1]: [_extract_id#3681]
+Right keys [1]: [_extract_dst#3672]
+Join type: Inner
+Join condition: (_extract_id#3682 < _extract_src#3671)
+
+(38) Project [codegen id : 5]
+Output [3]: [_extract_id#3682, _extract_id#3681, _extract_src#3671]
+Input [4]: [_extract_id#3682, _extract_id#3681, _extract_src#3671, _extract_dst#3672]
+
+(39) InMemoryTableScan
+Output [1]: [id#3301]
+Arguments: [id#3301], [isnotnull(id#3301)]
+
+(40) InMemoryRelation
+Arguments: [id#3301, type#3302, name#3303, category#3304, city#3305, vid#3306L], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@33899816,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) ColumnarToRow
++- FileScan parquet [id#0,type#1,name#2,category#3,city#4,vid#5L] Batched: true, DataFilters: [], Format: Parquet, Location: InMemoryFileIndex(1 paths)[s3a://lake/gold/graph_model/vertices], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<id:string,type:string,name:string,category:string,city:string,vid:bigint>
+,None)
+
+(41) TableCacheQueryStage
+Output [1]: [id#3301]
+Arguments: 4
+
+(42) Filter [codegen id : 4]
+Input [1]: [id#3301]
+Condition : isnotnull(id#3301)
+
+(43) Project [codegen id : 4]
+Output [1]: [id#3301 AS _extract_id#3677]
+Input [1]: [id#3301]
+
+(44) BroadcastExchange
+Input [1]: [_extract_id#3677]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=2853]
+
+(45) BroadcastQueryStage
+Output [1]: [_extract_id#3677]
+Arguments: 8
+
+(46) BroadcastHashJoin [codegen id : 5]
+Left keys [1]: [_extract_src#3671]
+Right keys [1]: [_extract_id#3677]
+Join type: Inner
+Join condition: (_extract_id#3682 < _extract_id#3677)
+
+(47) Project [codegen id : 5]
+Output [3]: [_extract_id#3681 AS device#3327, _extract_id#3682 AS w1#3328, _extract_id#3677 AS w2#3329]
+Input [4]: [_extract_id#3682, _extract_id#3681, _extract_src#3671, _extract_id#3677]
+
+(48) Generate [codegen id : 5]
+Input [3]: [device#3327, w1#3328, w2#3329]
+Arguments: explode(array(w1#3328, w2#3329)), [device#3327], false, [wallet#3337]
+
+(49) ObjectHashAggregate
+Input [2]: [device#3327, wallet#3337]
+Keys [1]: [device#3327]
+Functions [1]: [partial_collect_set(wallet#3337, 0, 0)]
+Aggregate Attributes [1]: [buf#3848]
+Results [2]: [device#3327, buf#3849]
+
+(50) Exchange
+Input [2]: [device#3327, buf#3849]
+Arguments: hashpartitioning(device#3327, 8), ENSURE_REQUIREMENTS, [plan_id=3092]
+
+(51) ShuffleQueryStage
+Output [2]: [device#3327, buf#3849]
+Arguments: 9
+
+(52) ObjectHashAggregate
+Input [2]: [device#3327, buf#3849]
+Keys [1]: [device#3327]
+Functions [1]: [collect_set(wallet#3337, 0, 0)]
+Aggregate Attributes [1]: [collect_set(wallet#3337, 0, 0)#3342]
+Results [2]: [device#3327, sort_array(collect_set(wallet#3337, 0, 0)#3342, true) AS wallets#3343]
+
+(53) Project [codegen id : 6]
+Output [3]: [device#3327, wallets#3343, size(wallets#3343, true) AS nb_wallets#3346]
+Input [2]: [device#3327, wallets#3343]
+
+(54) Filter
+Input [3]: [dst#43, relationship#44, src#42]
+Condition : (((isnotnull(relationship#44) AND (relationship#44 = USES_DEVICE)) AND isnotnull(src#42)) AND isnotnull(dst#43))
+
+(55) Project
+Output [2]: [dst#43 AS _extract_dst#3684, src#42 AS _extract_src#3685]
+Input [3]: [dst#43, relationship#44, src#42]
+
+(56) Filter
+Input [1]: [id#0]
+Condition : isnotnull(id#0)
+
+(57) Project
+Output [1]: [id#0 AS _extract_id#3682]
+Input [1]: [id#0]
+
+(58) BroadcastExchange
+Input [1]: [_extract_id#3682]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1859]
+
+(59) BroadcastHashJoin
+Left keys [1]: [_extract_src#3685]
+Right keys [1]: [_extract_id#3682]
+Join type: Inner
+Join condition: None
+
+(60) Project
+Output [2]: [_extract_dst#3684, _extract_id#3682]
+Input [3]: [_extract_dst#3684, _extract_src#3685, _extract_id#3682]
+
+(61) Filter
+Input [1]: [id#3264]
+Condition : isnotnull(id#3264)
+
+(62) Project
+Output [1]: [id#3264 AS _extract_id#3681]
+Input [1]: [id#3264]
+
+(63) BroadcastExchange
+Input [1]: [_extract_id#3681]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1863]
+
+(64) BroadcastHashJoin
+Left keys [1]: [_extract_dst#3684]
+Right keys [1]: [_extract_id#3681]
+Join type: Inner
+Join condition: None
+
+(65) Project
+Output [2]: [_extract_id#3682, _extract_id#3681]
+Input [3]: [_extract_dst#3684, _extract_id#3682, _extract_id#3681]
+
+(66) Filter
+Input [3]: [dst#3284, relationship#3285, src#3283]
+Condition : (((isnotnull(relationship#3285) AND (relationship#3285 = USES_DEVICE)) AND isnotnull(dst#3284)) AND isnotnull(src#3283))
+
+(67) Project
+Output [2]: [src#3283 AS _extract_src#3671, dst#3284 AS _extract_dst#3672]
+Input [3]: [dst#3284, relationship#3285, src#3283]
+
+(68) BroadcastExchange
+Input [2]: [_extract_src#3671, _extract_dst#3672]
+Arguments: HashedRelationBroadcastMode(List(input[1, string, true]),false), [plan_id=1867]
+
+(69) BroadcastHashJoin
+Left keys [1]: [_extract_id#3681]
+Right keys [1]: [_extract_dst#3672]
+Join type: Inner
+Join condition: (_extract_id#3682 < _extract_src#3671)
+
+(70) Project
+Output [3]: [_extract_id#3682, _extract_id#3681, _extract_src#3671]
+Input [4]: [_extract_id#3682, _extract_id#3681, _extract_src#3671, _extract_dst#3672]
+
+(71) Filter
+Input [1]: [id#3301]
+Condition : isnotnull(id#3301)
+
+(72) Project
+Output [1]: [id#3301 AS _extract_id#3677]
+Input [1]: [id#3301]
+
+(73) BroadcastExchange
+Input [1]: [_extract_id#3677]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, true]),false), [plan_id=1871]
+
+(74) BroadcastHashJoin
+Left keys [1]: [_extract_src#3671]
+Right keys [1]: [_extract_id#3677]
+Join type: Inner
+Join condition: (_extract_id#3682 < _extract_id#3677)
+
+(75) Project
+Output [3]: [_extract_id#3681 AS device#3327, _extract_id#3682 AS w1#3328, _extract_id#3677 AS w2#3329]
+Input [4]: [_extract_id#3682, _extract_id#3681, _extract_src#3671, _extract_id#3677]
+
+(76) Generate
+Input [3]: [device#3327, w1#3328, w2#3329]
+Arguments: explode(array(w1#3328, w2#3329)), [device#3327], false, [wallet#3337]
+
+(77) ObjectHashAggregate
+Input [2]: [device#3327, wallet#3337]
+Keys [1]: [device#3327]
+Functions [1]: [partial_collect_set(wallet#3337, 0, 0)]
+Aggregate Attributes [1]: [buf#3848]
+Results [2]: [device#3327, buf#3849]
+
+(78) Exchange
+Input [2]: [device#3327, buf#3849]
+Arguments: hashpartitioning(device#3327, 8), ENSURE_REQUIREMENTS, [plan_id=1877]
+
+(79) ObjectHashAggregate
+Input [2]: [device#3327, buf#3849]
+Keys [1]: [device#3327]
+Functions [1]: [collect_set(wallet#3337, 0, 0)]
+Aggregate Attributes [1]: [collect_set(wallet#3337, 0, 0)#3342]
+Results [2]: [device#3327, sort_array(collect_set(wallet#3337, 0, 0)#3342, true) AS wallets#3343]
+
+(80) Project
+Output [3]: [device#3327, wallets#3343, size(wallets#3343, true) AS nb_wallets#3346]
+Input [2]: [device#3327, wallets#3343]
+
+(81) AdaptiveSparkPlan
+Output [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Arguments: isFinalPlan=true
+
+(82) TableCacheQueryStage
+Output [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Arguments: 0
+
+(83) Filter [codegen id : 1]
+Input [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Condition : (nb_wallets#3346 >= 3)
+
+(84) Project [codegen id : 1]
+Output [3]: [toprettystring(device#3327, Some(Etc/UTC)) AS toprettystring(device)#5103, toprettystring(wallets#3343, Some(Etc/UTC)) AS toprettystring(wallets)#5104, toprettystring(nb_wallets#3346, Some(Etc/UTC)) AS toprettystring(nb_wallets)#5105]
+Input [3]: [device#3327, wallets#3343, nb_wallets#3346]
+
+(85) Filter
+Input [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Condition : (nb_wallets#3346 >= 3)
+
+(86) TakeOrderedAndProject
+Input [3]: [device#3327, wallets#3343, nb_wallets#3346]
+Arguments: 21, [nb_wallets#3346 DESC NULLS LAST], [toprettystring(device#3327, Some(Etc/UTC)) AS toprettystring(device)#5103, toprettystring(wallets#3343, Some(Etc/UTC)) AS toprettystring(wallets)#5104, toprettystring(nb_wallets#3346, Some(Etc/UTC)) AS toprettystring(nb_wallets)#5105]
+
+(87) AdaptiveSparkPlan
+Output [3]: [toprettystring(device)#5103, toprettystring(wallets)#5104, toprettystring(nb_wallets)#5105]
+Arguments: isFinalPlan=true
+
