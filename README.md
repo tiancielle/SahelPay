@@ -5,6 +5,8 @@ Binome : Hiba NASRI et Malak SABIR.
 
 Chaine : `producer.py -> Kafka -> Spark Structured Streaming -> MinIO (Bronze/Silver/Gold) -> GraphX / GraphFrames`
 
+Console de demonstration : **SahelPay Ops** (http://localhost:8050), le back-office de l'equipe operations et fraude (voir plus bas).
+
 ## Avancement
 
 | Jalon | Contenu | Etat |
@@ -41,6 +43,7 @@ docker compose ps                # tous les services "running" (kafka-init peut 
 | Spark UI du Driver (pendant un job) | http://localhost:4040 (onglet Structured Streaming : `/StreamingQuery/`) |
 | JupyterLab | http://localhost:8888 |
 | Console MinIO (minioadmin / minioadmin) | http://localhost:9001 |
+| SahelPay Ops (console de demonstration) | http://localhost:8050 |
 
 Le topic Kafka `transactions` (3 partitions) est cree automatiquement. Le bucket `lake` se cree dans la console MinIO.
 
@@ -85,6 +88,27 @@ Partie 6, a savoir :
 
 Avant une execution complete : etape 0 de `CAPTURES.md` (suppression puis recreation du topic `transactions`, nettoyage de MinIO et des checkpoints). La Partie 5 relit tout le topic depuis le debut et dure au moins ~35 min.
 
+## Console SahelPay Ops (interface de simulation)
+
+Service `app` du `docker-compose.yml` (image du conteneur jupyter, demarre avec les autres) : `app/server.py` (bibliotheque standard Python + `kafka-python` + `pyarrow`) sert l'application web `app/static/` (HTML, CSS, JavaScript sans framework). Connexion de demonstration pre-remplie.
+
+| Page | Contenu |
+|---|---|
+| Tableau de bord | KPI des 10 dernieres minutes relus depuis le topic `transactions`, debit, statuts, villes, canaux, meilleurs commercants ; fenetres de la table Gold `kpi_city_10min` lues dans le journal Delta |
+| Transactions | recherche, filtres ; fiche avec le cycle de vie, la partition et l'offset Kafka de chaque statut |
+| Centre de fraude | regles de la Partie 6 (memes seuils) sur les 15 dernieres minutes du flux + resultats batch de `gold/graph_analysis` ; actions bloquer / faux positif / rouvrir |
+| Commercants | les 300 commercants, par categorie et par ville |
+| Pipeline & Data lake | offsets par partition, workers et applications Spark (API du Master), fichiers des couches du lac |
+| Simulation | demarrage / arret de `producer.py --mode kafka`, injection des 3 scenarios de fraude, terminal de paiement |
+
+Regles de la plateforme simulee : un paiement > 5 000 MAD est refuse (INITIATED -> AUTHORIZED -> REJECTED) ; un wallet bloque par l'equipe fraude voit ses paiements suivants refuses (INITIATED -> REJECTED). Ces evenements sont publies dans le topic.
+Limites : les regles temps reel sont calculees en Python (pas par Spark), la liste des wallets bloques est gardee en memoire, et la console ecrit dans le meme topic que le pipeline : ne pas l'utiliser pendant une execution officielle de la Partie 5.
+
+```bash
+docker compose up -d app        # si le service n'est pas deja demarre
+docker logs -f sahelpay-app     # journal du serveur
+```
+
 ## Lancer le code Scala (GraphX)
 
 ```bash
@@ -106,7 +130,8 @@ gold/kpi_city_10min/               KPI par ville et fenetre de 10 min, Delta (Pa
 gold/graph_model/                  sommets et aretes du graphe (Partie 6)
 gold/graphx_results/               resultats GraphX (Partie 6)
 gold/graph_analysis/               anomalies, Parquet partitionne par anomaly_type (Partie 6)
-checkpoints/                       un checkpoint par requete streaming
+checkpoints/                       un checkpoint par requete streaming (dont rejet_sliding/ et sessions_device/
+                                   pour les sinks memory de la Partie 5 : sans checkpoint, l'etat restait dans /tmp)
 ```
 
 ## Structure du depot
@@ -117,6 +142,7 @@ jupyter/Dockerfile       image du Driver (PySpark + Jupyter)
 scripts/                 producer.py, spark_session.py
 notebooks/               un notebook par partie
 graphx/                  programme Scala GraphX et son lanceur
+app/                     console SahelPay Ops : server.py + static/ (index.html, style.css, app.js)
 data/                    merchants.json, historique genere (ignore par git)
 report/                  rapport, soutenance, captures/
 CAPTURES.md              captures a faire, dans l'ordre

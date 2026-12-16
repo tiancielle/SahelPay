@@ -80,20 +80,24 @@ Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
 
 Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
 
-### Ce qu'il faut s'attendre à voir (test final du 14/12, code final, ~32 min)
+### Ce qu'il faut s'attendre à voir (test final du 14/12 et exécution officielle du 16/12)
 
-Résultats mesurés lors de mon dernier test complet (topic recréé juste avant, producteur actif ~25 min). Avec une exécution officielle les nombres changent (données aléatoires), mais l'ordre de grandeur et les contrôles doivent rester les mêmes.
+Les nombres changent d'une exécution à l'autre (données aléatoires), mais l'ordre de grandeur et les contrôles restent les mêmes.
 
-| Contrôle | Test final |
-|---|---|
-| Fenêtres Gold fermées à 5 / 10 / 15 / 20 / 25 min | 8 / 8 / 18 / 18 / 28 |
-| Fenêtres dans le Gold à la fin | 28 (le rattrapage n'en ferme pas de nouvelle : il faut que le temps des événements avance de 10 min) |
-| Versions `DESCRIBE HISTORY` | 54 (0 à 53, une par micro-batch ; l'affichage s'arrête à 50 lignes) ; 3 versions écrivent des lignes (v4 : 8, v25 : 10, v45 : 10) |
-| Reprise | batch 52 démarre exactement aux offsets du checkpoint (`True`), 2 556 lignes lues |
-| Bilan Kafka → Silver | 33 358 messages = 32 222 Silver + 636 doublons + 500 retards > 10 min (écartés par conception) + 0 perdu |
-| Gold recalculé depuis le Silver | 1 fenêtre sur 28 diffère de +1 (expliqué ci-dessous) |
+| Contrôle | Test final (14/12) | Exécution officielle (16/12, 10:49) |
+|---|---|---|
+| Fenêtres Gold fermées à 5 / 10 / 15 / 20 / 25 min | 8 / 8 / 18 / 18 / 28 | non relevé |
+| Fenêtres dans le Gold à la fin | 28 (le rattrapage n'en ferme pas de nouvelle : il faut que le temps des événements avance de 10 min) | 30 (30 avant et après la reprise) |
+| Versions `DESCRIBE HISTORY` | 54 (0 à 53, une par micro-batch ; l'affichage s'arrête à 50 lignes) ; 3 versions écrivent des lignes (v4 : 8, v25 : 10, v45 : 10) | 51 (0 à 50) ; v1, v21 et v40 écrivent 10 lignes chacune |
+| Reprise | batch 52 démarre exactement aux offsets du checkpoint (`True`), 2 556 lignes lues | batch 47 démarre exactement aux offsets du checkpoint (`True`), 4 313 lignes lues ; 3 237 messages produits pendant l'arrêt |
+| Bilan Kafka → Silver | 33 358 messages = 32 222 Silver + 636 doublons + 500 retards > 10 min (écartés par conception) + 0 perdu | 34 597 messages = 33 477 Silver + 654 doublons + 466 retards > 10 min + 0 perdu |
+| Gold recalculé depuis le Silver | 1 fenêtre sur 28 diffère de +1 (expliqué ci-dessous) | 7 fenêtres sur 30 diffèrent (±1, sauf les fenêtres de 10:30 du démarrage : 59 contre 55) ; écart net de 5 événements sur 13 371 |
 
 **Fenêtre Gold à +1 (prouvée sur ce run)** : Tanger [00:00, 00:10), Gold 4 / Silver 3. L'événement en plus est `TX-12140018-00000288` (AUTHORIZED, event_time 00:07:03, arrivé à 00:19:01, 12 min de retard). En Spark 3.5, un opérateur avec état filtre les retards avec le watermark du batch **précédent**. Le Gold l'a lu dans son batch 1, dont le watermark précédent était vide (1970) : il l'a gardé. Le Silver l'a lu dans son batch 2, avec un watermark précédent de 00:08:37 > 00:07:03 : il l'a écarté. Les deux requêtes ont leur propre checkpoint, donc des découpages en batchs et des watermarks différents. Sources : `report/captures/partie5_test_final_analyse_ecart.txt` (offsets et `batchWatermarkMs` lus dans les deux checkpoints). Les 2 fenêtres à +1 du test du 13/12 ne peuvent plus être vérifiées (données supprimées), mais le mécanisme attendu est le même.
+
+**Exécution officielle** : même mécanisme. Les fichiers `offsets/0` des deux checkpoints montrent que le premier batch du Gold, sans watermark, a lu 157 messages de plus que celui du Silver ; chaque requête juge ensuite ses retardataires avec le watermark du batch précédent **de sa requête**. Les fenêtres en écart contiennent toutes des événements en retard d'environ 10 min.
+
+**Correctif du 16/12** : les fenêtres glissantes et les sessions (sinks `memory`) ont maintenant leur propre checkpoint dans MinIO (`checkpoints/rejet_sliding/`, `checkpoints/sessions_device/`, supprimés par `RESET`). Sans cela, Spark utilisait un checkpoint temporaire dans `/tmp`, local à chaque conteneur, et la requête plantait (`1.delta does not exist`) quand une tâche passait sur l'autre Worker.
 
 ---
 
@@ -115,3 +119,23 @@ Résultats mesurés lors de mon dernier test complet (topic recréé juste avant
 | 6.12 | après la section 9 | visualisation du sous-graphe suspect (image déjà enregistrée par le notebook) | fichier `report/captures/partie6_sous_graphes.png` | déjà créé |
 
 Ensuite : dernière cellule (arrêt).
+
+---
+
+## Console de démonstration SahelPay Ops (`app/`, http://localhost:8050)
+
+À faire **après** les Parties 4 à 6 (la console publie dans le topic `transactions`). Les captures sont prises automatiquement avec Playwright (Edge), fenêtre de 1600 × 1000.
+
+| Fichier | Ce qu'on voit |
+|---|---|
+| `app_connexion.png` | écran de connexion (compte fictif `hiba.nasri@sahelpay.ma`) |
+| `app_tableau_de_bord.png` | KPI des 10 dernières minutes, débit du topic, statuts, villes, commerçants, alertes, fenêtres Gold |
+| `app_transactions.png` | liste des transactions relues depuis Kafka (filtres, pagination) |
+| `app_fiche_transaction.png` | fiche d'une transaction : cycle de vie avec partition et offset de chaque statut |
+| `app_fraude.png` | centre de fraude : les 3 dossiers (appareil partagé, cycle, collecteur) avec règle, seuil et réseau |
+| `app_fraude_bloque.png`, `app_fraude_dossiers.png` | après « Bloquer » sur `D-SHARED01` : wallets bloqués et tentatives refusées (version recadrée pour le rapport) |
+| `app_fraude_graphe.png` | onglet « Analyse de graphe » : résultats batch de `gold/graph_analysis` (Partie 6) |
+| `app_paiement_refuse.png` | terminal de paiement : paiement de `W-90003` (bloqué) revenu de Kafka en REJECTED |
+| `app_commercants.png` | 300 commerçants, par catégorie et par ville |
+| `app_pipeline.png` | architecture, offsets Kafka par partition, cluster Spark, couches du lac |
+| `app_simulation.png` | trafic automatique, injection des scénarios, terminal de paiement, journal |
