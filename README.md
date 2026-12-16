@@ -1,6 +1,6 @@
 # SahelPay - Plateforme Big Data (Spark, Kafka, GraphX, GraphFrames)
 
-Projet du module Ecosysteme Big Data 2 - EMSI, 5e annee IASD (groupe 5), 2026-2027.
+Projet du module Ecosysteme Big Data 2 - EMSI, 5e annee IASD (groupe 3), 2026-2027.
 Binome : Hiba NASRI et Malak SABIR.
 
 Chaine : `producer.py -> Kafka -> Spark Structured Streaming -> MinIO (Bronze/Silver/Gold) -> GraphX / GraphFrames`
@@ -63,6 +63,11 @@ En mode Kafka, chaque lancement prefixe ses identifiants (`TX-MMJJhhmm-00000001`
 
 Scenarios injectes par le producteur (verifies en Partie 6) : appareil partage `D-SHARED01` (wallets `W-90001..W-90012`), cycle `W-91001 -> W-91002 -> W-91003 -> W-91001`, collecteur `W-92000` (sources `W-92001..W-92040`).
 
+Partie 6, a savoir :
+- le graphe est construit depuis le **Silver historique de la Partie 3** (`lake/silver/transactions_history/`, un seul lancement du producteur), pas depuis le Silver du streaming (plusieurs lancements, appareils tires au hasard a chaque lancement) ;
+- les seuils de detection ont ete fixes **apres observation des donnees** et en connaissant les scenarios injectes : ils ne sont pas independants de la verite terrain, les taux de faux positifs mesures sont donc optimistes ;
+- la regle `chaine` (compte -> compte -> commercant, >= 2 000 MAD sur les deux aretes) ne trouve aucun cas : aucun scenario de ce type n'est injecte et les montants generes (log-normaux, mediane ~90 MAD) depassent rarement ce seuil sur les deux aretes a la fois.
+
 ## Ordre d'execution
 
 **Une seule application Spark a la fois** (une session prend les 4 coeurs). Chaque notebook se termine par l'arret des requetes, du producteur puis `spark.stop()` : faire les captures Spark UI **avant** cette derniere cellule. Liste des captures : `CAPTURES.md`.
@@ -78,7 +83,7 @@ Scenarios injectes par le producteur (verifies en Partie 6) : appareil partage `
 | 7 | `graphx/run_graphx.sh` (voir ci-dessous) | 6 | GraphX Scala : degres, composantes connexes, PageRank |
 | 8 | `notebooks/partie6_graphframes.ipynb` | 6 | GraphFrames : motifs, anomalies, export, comparaison GraphX, visualisation |
 
-Enchainer les Parties 4 et 5 a moins de 3 h d'intervalle : la Partie 5 relit les messages recents de la Partie 4.
+Avant une execution complete : etape 0 de `CAPTURES.md` (suppression puis recreation du topic `transactions`, nettoyage de MinIO et des checkpoints). La Partie 5 relit tout le topic depuis le debut et dure au moins ~35 min.
 
 ## Lancer le code Scala (GraphX)
 

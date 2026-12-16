@@ -5,9 +5,35 @@ Toutes les images vont dans `report/captures/`, avec le nom indiqué. Les sortie
 Règles :
 - Une seule application Spark à la fois. Vérifier `activeapps` vide : `curl.exe -s http://localhost:8080/json/ | Select-String activeapps`.
 - La Spark UI `http://localhost:4040` n'existe que tant que la session du notebook est ouverte : faire ces captures **avant** la cellule d'arrêt (`spark.stop()`).
-- Enchaîner **Partie 4 puis Partie 5 sans attendre plus de 3 heures** : la Partie 5 relit les messages de la Partie 4, ce qui remplit tout de suite le Gold.
+- Ordre : **étape 0 → Partie 4 → Partie 5 → Partie 6**. La Partie 5 relit tout le topic depuis le début (`earliest`), donc aussi les messages de la Partie 4 : le topic doit être propre (étape 0).
 
 Les fichiers `report/captures/*_test_*.txt` sont les sorties texte des tests faits avant ton exécution (13/12/2026). Ils servent de secours, pas de preuve de ton exécution.
+
+---
+
+## Étape 0 : repartir de zéro (avant la Partie 4)
+
+Supprime les messages de test de Kafka et les sorties de test de MinIO. **À faire une seule fois, avec le producteur arrêté et aucun notebook en cours.** Commandes PowerShell, dans l'ordre (si la création répond « already exists », la suppression n'était pas finie : attendre 10 s, supprimer et recréer encore une fois) :
+
+```powershell
+# 1. Topic Kafka : suppression puis recréation (3 partitions)
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic transactions
+Start-Sleep -Seconds 5
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic transactions --partitions 3 --replication-factor 1
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic transactions
+
+# 2. MinIO : sorties du streaming et TOUS les checkpoints (un message d'erreur sur un dossier absent est sans gravité)
+docker exec minio mcli rm --recursive --force local/lake/bronze/transactions_raw/
+docker exec minio mcli rm --recursive --force local/lake/silver/transactions_clean/
+docker exec minio mcli rm --recursive --force local/lake/gold/kpi_city_10min/
+docker exec minio mcli rm --recursive --force local/lake/checkpoints/
+
+# 3. Vérifications : il ne doit rester que bronze/history, bronze/reference, silver/transactions_history (+ gold/graph_* de la Partie 6, réécrits ensuite)
+docker exec minio mcli ls --recursive local/lake/ | Select-String -NotMatch "graph_"
+curl.exe -s http://localhost:8080/json/ | Select-String activeapps
+```
+
+Ne pas toucher à `bronze/history/`, `bronze/reference/` ni `silver/transactions_history/` (Jalon 1 et Partie 6).
 
 ---
 
@@ -32,12 +58,13 @@ Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
 
 ## Partie 5 : `notebooks/partie5.ipynb`
 
-À lancer juste après la Partie 4. `RESET = True` repart de zéro pour Silver, Gold et leurs checkpoints. Durée : ~15 min.
+À lancer après la Partie 4. `RESET = True` repart de zéro pour Silver, Gold et leurs checkpoints. **Ne pas refaire l'étape 0 entre la Partie 4 et la Partie 5** : supprimer le topic ou les checkpoints pendant que des requêtes tournent les fait échouer (`offset was changed`, `No such file … checkpoints`).
+**Durée minimale : ~35 min, ne pas raccourcir** (`ATTENTE_MIN = 25` : 25 min de producteur actif avant le test d'arrêt, puis 2 min d'arrêt et le rattrapage). En dessous, presque aucune fenêtre Gold de 10 min n'a le temps de se fermer (test final : 8 fenêtres fermées à 5 et 10 min, 28 à 25 min ; voir plus bas).
 
 | # | Moment | Ce qu'on affiche | Commande / URL | Fichier |
 |---|---|---|---|---|
 | 5.1 | après « Aperçu du Silver » | jointure (P2M tous avec catégorie), 0 doublon, `amount_band` | JupyterLab | `partie5_silver_apercu.png` |
-| 5.2 | après « Aperçu des fenêtres » | fenêtres sliding (taux de rejet) et session (`D-SHARED01`) | JupyterLab | `partie5_fenetres_sliding_session.png` |
+| 5.2 | après « Aperçu des fenêtres » | fenêtres sliding (taux de rejet) et session par appareil | JupyterLab | `partie5_fenetres_sliding_session.png` |
 | 5.3 | après 8.1 | contenu de `checkpoints/silver_clean/offsets/N` + comptages avant | JupyterLab | `partie5_checkpoint_offsets.png` |
 | 5.4 | pendant 8.2 (2 min d'arrêt) | les fichiers du checkpoint | `docker exec minio mcli ls --recursive local/lake/checkpoints/silver_clean/` | `partie5_mcli_checkpoint.png` |
 | 5.5 | après 8.3 | `startOffset` du 1er batch = offsets du checkpoint (`True`) | JupyterLab | `partie5_reprise_offset.png` |
@@ -52,6 +79,21 @@ Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
 | 5.14 | idem | lac complet (Bronze, Silver, Gold) : capture obligatoire | `docker exec minio mcli ls --recursive local/lake/ \| Select-String -NotMatch "_spark_metadata\|/state/\|part-0000[1-9]"` | `lake_mcli_ls_complet.png` |
 
 Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
+
+### Ce qu'il faut s'attendre à voir (test final du 14/12, code final, ~32 min)
+
+Résultats mesurés lors de mon dernier test complet (topic recréé juste avant, producteur actif ~25 min). Avec une exécution officielle les nombres changent (données aléatoires), mais l'ordre de grandeur et les contrôles doivent rester les mêmes.
+
+| Contrôle | Test final |
+|---|---|
+| Fenêtres Gold fermées à 5 / 10 / 15 / 20 / 25 min | 8 / 8 / 18 / 18 / 28 |
+| Fenêtres dans le Gold à la fin | 28 (le rattrapage n'en ferme pas de nouvelle : il faut que le temps des événements avance de 10 min) |
+| Versions `DESCRIBE HISTORY` | 54 (0 à 53, une par micro-batch ; l'affichage s'arrête à 50 lignes) ; 3 versions écrivent des lignes (v4 : 8, v25 : 10, v45 : 10) |
+| Reprise | batch 52 démarre exactement aux offsets du checkpoint (`True`), 2 556 lignes lues |
+| Bilan Kafka → Silver | 33 358 messages = 32 222 Silver + 636 doublons + 500 retards > 10 min (écartés par conception) + 0 perdu |
+| Gold recalculé depuis le Silver | 1 fenêtre sur 28 diffère de +1 (expliqué ci-dessous) |
+
+**Fenêtre Gold à +1 (prouvée sur ce run)** : Tanger [00:00, 00:10), Gold 4 / Silver 3. L'événement en plus est `TX-12140018-00000288` (AUTHORIZED, event_time 00:07:03, arrivé à 00:19:01, 12 min de retard). En Spark 3.5, un opérateur avec état filtre les retards avec le watermark du batch **précédent**. Le Gold l'a lu dans son batch 1, dont le watermark précédent était vide (1970) : il l'a gardé. Le Silver l'a lu dans son batch 2, avec un watermark précédent de 00:08:37 > 00:07:03 : il l'a écarté. Les deux requêtes ont leur propre checkpoint, donc des découpages en batchs et des watermarks différents. Sources : `report/captures/partie5_test_final_analyse_ecart.txt` (offsets et `batchWatermarkMs` lus dans les deux checkpoints). Les 2 fenêtres à +1 du test du 13/12 ne peuvent plus être vérifiées (données supprimées), mais le mécanisme attendu est le même.
 
 ---
 
