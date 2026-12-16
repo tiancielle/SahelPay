@@ -107,5 +107,19 @@ services:
       - --ServerApp.token=
       - --ServerApp.password=
 
+  # ----------------------------------------------- Interface de simulation (appli mobile + console)
+  app:
+    build: ./jupyter           # meme image que le Driver : kafka-python et pyarrow deja installes
+    container_name: sahelpay-app
+    depends_on:
+      - kafka
+      - minio
+    ports:
+      - "8050:8050"          # http://localhost:8050
+    volumes:
+      - .:/workspace
+    working_dir: /workspace
+    command: ["python3", "-u", "app/server.py"]
+
 volumes:
   minio-data:

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SahelPay Ops</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%230b2f36'/%3E%3Ccircle cx='25' cy='14' r='6' fill='%23f2a93b'/%3E%3Cpath d='M4 30c7-6 13-6 17-3s9 3 15-1v8H4z' fill='%23e8d3a8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============================ Connexion ============================ -->
+<section id="connexion" class="connexion" hidden>
+  <div class="connexion-visuel">
+    <div class="marque grande"><svg viewBox="0 0 40 40" class="logo"><use href="#logo"/></svg><div><b>SahelPay</b><span>Ops</span></div></div>
+    <h1>Le back-office de la plateforme<br>de paiement mobile.</h1>
+    <p>Supervision des transactions en temps réel, détection de fraude et pilotage du pipeline Big Data
+      (Kafka · Spark Structured Streaming · Delta Lake · GraphFrames).</p>
+    <ul class="points">
+      <li><b>Temps réel</b> chaque paiement est relu depuis le topic Kafka</li>
+      <li><b>Fraude</b> les règles de l'analyse de graphe appliquées au flux</li>
+      <li><b>Data lake</b> Bronze, Silver et Gold dans MinIO</li>
+    </ul>
+    <svg class="dunes" viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 120c120-60 240-60 380-10s260 40 420-30v120H0z" fill="#e8d3a8" opacity=".18"/><path d="M0 160c160-40 300-40 440 0s240 20 360-20v80H0z" fill="#e8d3a8" opacity=".28"/></svg>
+  </div>
+  <form class="connexion-carte" id="form-connexion">
+    <h2>Connexion</h2>
+    <p class="sous">Espace réservé aux équipes SahelPay</p>
+    <label>Adresse e-mail<input id="login-email" type="email" value="hiba.nasri@sahelpay.ma" required></label>
+    <label>Mot de passe<input type="password" value="demo-jalon2" required></label>
+    <label class="choix"><input type="checkbox" checked> Rester connectée sur ce poste</label>
+    <button class="btn primaire large" type="submit">Se connecter</button>
+    <p class="mention">Environnement de démonstration · données simulées par <code>producer.py</code></p>
+  </form>
+</section>
+
+<!-- ============================ Application ============================ -->
+<div id="appli" class="appli" hidden>
+  <aside class="barre-laterale">
+    <div class="marque"><svg viewBox="0 0 40 40" class="logo"><use href="#logo"/></svg><div><b>SahelPay</b><span>Ops</span></div></div>
+    <nav id="nav">
+      <a href="#/tableau-de-bord" data-page="tableau-de-bord"><svg><use href="#i-dash"/></svg>Tableau de bord</a>
+      <a href="#/transactions" data-page="transactions"><svg><use href="#i-tx"/></svg>Transactions</a>
+      <a href="#/fraude" data-page="fraude"><svg><use href="#i-shield"/></svg>Centre de fraude<span class="compteur" id="nav-alertes" hidden>0</span></a>
+      <a href="#/commercants" data-page="commercants"><svg><use href="#i-store"/></svg>Commerçants</a>
+      <a href="#/pipeline" data-page="pipeline"><svg><use href="#i-pipe"/></svg>Pipeline &amp; Data lake</a>
+      <a href="#/simulation" data-page="simulation"><svg><use href="#i-play"/></svg>Centre de simulation</a>
+    </nav>
+    <div class="services" id="services">
+      <div class="services-titre">Services</div>
+      <div class="svc" data-k="kafka"><i></i>Kafka<small>topic transactions</small></div>
+      <div class="svc" data-k="spark"><i></i>Spark<small id="svc-spark">cluster</small></div>
+      <div class="svc" data-k="minio"><i></i>MinIO<small>lac s3a://lake</small></div>
+      <div class="svc" data-k="simulation"><i></i>Trafic simulé<small id="svc-sim">arrêté</small></div>
+    </div>
+  </aside>
+
+  <div class="principal">
+    <header class="entete">
+      <div><div class="fil" id="fil">SahelPay Ops</div><h1 id="titre">Tableau de bord</h1></div>
+      <form class="recherche" id="form-recherche"><svg><use href="#i-search"/></svg><input id="recherche" placeholder="Rechercher une transaction, un wallet, un appareil…"></form>
+      <div class="direct"><span class="point"></span>En direct</div>
+      <div class="utilisateur" id="utilisateur">
+        <div class="avatar">HN</div><div><b>Hiba Nasri</b><small>Analyste fraude</small></div>
+        <button class="btn fantome petit" id="deconnexion" title="Se déconnecter">Déconnexion</button>
+      </div>
+    </header>
+    <main id="page" class="page"></main>
+  </div>
+</div>
+
+<!-- Tiroir de détail -->
+<div class="voile" id="voile" hidden></div>
+<aside class="tiroir" id="tiroir" aria-hidden="true"></aside>
+<div class="infobulle" id="infobulle" role="tooltip"></div>
+<div class="toasts" id="toasts"></div>
+
+<!-- Icônes -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="logo" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#f6efe2" opacity=".12"/><circle cx="25" cy="14" r="6" fill="#f2a93b"/><path d="M4 30c7-6 13-6 17-3s9 3 15-1v8H4z" fill="#e8d3a8"/><path d="M4 34c8-3 14-3 20-1s8 1 12 0v2H4z" fill="#c9a66b"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></symbol>
+  <symbol id="i-tx" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h13l-3-3M20 17H7l3 3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v5M12 16v.5"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></symbol>
+  <symbol id="i-pipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+<script src="app.js"></script>
+</body>
+</html>
