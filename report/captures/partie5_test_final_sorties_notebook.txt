@@ -1,0 +1,308 @@
+=== cellule de code 0
+https://repos.spark-packages.org added as a remote repository with the name: repo-1
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+org.apache.hadoop#hadoop-aws added as a dependency
+com.amazonaws#aws-java-sdk-bundle added as a dependency
+io.delta#delta-spark_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-b98546e6-3e69-459a-9da9-b11bebea5151;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+	found org.apache.hadoop#hadoop-aws;3.3.4 in central
+	found com.amazonaws#aws-java-sdk-bundle;1.12.262 in central
+	found org.wildfly.openssl#wildfly-openssl;1.0.7.Final in central
+	found io.delta#delta-spark_2.12;3.2.0 in central
+	found io.delta#delta-storage;3.2.0 in central
+	found org.antlr#antlr4-runtime;4.9.3 in central
+:: resolution report :: resolve 723ms :: artifacts dl 31ms
+	:: modules in use:
+	com.amazonaws#aws-java-sdk-bundle;1.12.262 from central in [default]
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	io.delta#delta-spark_2.12;3.2.0 from central in [default]
+	io.delta#delta-storage;3.2.0 from central in [default]
+	org.antlr#antlr4-runtime;4.9.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-aws;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.3 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.wildfly.openssl#wildfly-openssl;1.0.7.Final from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   17  |   0   |   0   |   0   ||   17  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-b98546e6-3e69-459a-9da9-b11bebea5151
+	confs: [default]
+	0 artifacts copied, 17 already retrieved (0kB/17ms)
+To adjust logging level use sc.setLogLevel(newLevel). For SparkR, use setLogLevel(newLevel).
+Spark 3.5.3 | UI : http://localhost:4040
+=== cellule de code 1
+producteur en vie : True
+offsets de fin dans Kafka : {0: 41, 1: 23, 2: 37}
+=== cellule de code 2
+commerçants : 300
+=== cellule de code 3
+root
+ |-- tx_id: string (nullable = true)
+ |-- type: string (nullable = true)
+ |-- payer_wallet: string (nullable = true)
+ |-- payee_id: string (nullable = true)
+ |-- device_id: string (nullable = true)
+ |-- city: string (nullable = true)
+ |-- channel: string (nullable = true)
+ |-- status: string (nullable = true)
+ |-- amount_mad: double (nullable = true)
+ |-- event_time: timestamp (nullable = true)
+ |-- kafka_partition: integer (nullable = true)
+ |-- kafka_offset: long (nullable = true)
+ |-- kafka_time: timestamp (nullable = true)
+ |-- merchant_name: string (nullable = true)
+ |-- merchant_city: string (nullable = true)
+ |-- category: string (nullable = true)
+ |-- amount_band: string (nullable = true)
+ |-- event_date: date (nullable = true)
+=== cellule de code 4
+démarré : silver_clean
+=== cellule de code 5
+démarré : gold_kpi_city_10min
+=== cellule de code 6
+démarrés : ['sessions_device', 'gold_kpi_city_10min', 'rejet_sliding', 'silver_clean']
+=== cellule de code 7
+--- 5 min : fenêtres Gold fermées = 8
+sessions_device        batch= 10 lignes=   590 watermark=2026-12-14T00:12:59.000Z  ignorées(retard)=16
+gold_kpi_city_10min    batch=  9 lignes=   584 watermark=2026-12-14T00:12:30.000Z  ignorées(retard)=12
+rejet_sliding          batch= 10 lignes=   590 watermark=2026-12-14T00:12:59.000Z  ignorées(retard)=16
+silver_clean           batch= 10 lignes=   590 watermark=2026-12-14T00:12:59.000Z  ignorées(retard)=16
+--- 10 min : fenêtres Gold fermées = 8
+sessions_device        batch= 19 lignes=   570 watermark=2026-12-14T00:17:29.000Z  ignorées(retard)=14
+gold_kpi_city_10min    batch= 19 lignes=   570 watermark=2026-12-14T00:17:29.000Z  ignorées(retard)=14
+rejet_sliding          batch= 19 lignes=   570 watermark=2026-12-14T00:17:29.000Z  ignorées(retard)=14
+silver_clean           batch= 19 lignes=   570 watermark=2026-12-14T00:17:29.000Z  ignorées(retard)=14
+--- 15 min : fenêtres Gold fermées = 18
+sessions_device        batch= 29 lignes=   603 watermark=2026-12-14T00:22:29.000Z  ignorées(retard)=6
+gold_kpi_city_10min    batch= 29 lignes=   603 watermark=2026-12-14T00:22:29.000Z  ignorées(retard)=6
+rejet_sliding          batch= 29 lignes=   599 watermark=2026-12-14T00:22:30.000Z  ignorées(retard)=6
+silver_clean           batch= 29 lignes=   599 watermark=2026-12-14T00:22:30.000Z  ignorées(retard)=6
+--- 20 min : fenêtres Gold fermées = 18
+sessions_device        batch= 39 lignes=   577 watermark=2026-12-14T00:27:29.000Z  ignorées(retard)=7
+gold_kpi_city_10min    batch= 39 lignes=   577 watermark=2026-12-14T00:27:29.000Z  ignorées(retard)=7
+rejet_sliding          batch= 39 lignes=   577 watermark=2026-12-14T00:27:29.000Z  ignorées(retard)=7
+silver_clean           batch= 39 lignes=   577 watermark=2026-12-14T00:27:29.000Z  ignorées(retard)=7
+--- 25 min : fenêtres Gold fermées = 28
+sessions_device        batch= 49 lignes=   588 watermark=2026-12-14T00:32:30.000Z  ignorées(retard)=16
+gold_kpi_city_10min    batch= 49 lignes=   588 watermark=2026-12-14T00:32:30.000Z  ignorées(retard)=16
+rejet_sliding          batch= 49 lignes=   588 watermark=2026-12-14T00:32:30.000Z  ignorées(retard)=16
+silver_clean           batch= 49 lignes=   588 watermark=2026-12-14T00:32:30.000Z  ignorées(retard)=16
+attente totale : 1467 s
+=== cellule de code 8
+lignes Silver : 27991
++--------------------+----+--------+--------------------------+------------+----------+----------+----------+-----------+----------+
+|tx_id               |type|payee_id|merchant_name             |category    |city      |status    |amount_mad|amount_band|event_date|
++--------------------+----+--------+--------------------------+------------+----------+----------+----------+-----------+----------+
+|TX-12140018-00007455|P2M |M-195   |Boutique en ligne Souk 195|ecommerce   |Casablanca|INITIATED |85.39     |standard   |2026-12-14|
+|TX-12140018-00007436|P2M |M-203   |Pharmacie Ibn Sina 203    |pharmacie   |Casablanca|COMPLETED |137.53    |standard   |2026-12-14|
+|TX-12140018-00007481|P2M |M-012   |Boutique en ligne Souk 12 |ecommerce   |Casablanca|INITIATED |111.18    |standard   |2026-12-14|
+|TX-12140018-00007489|P2M |M-148   |Station Shell 148         |carburant   |Casablanca|AUTHORIZED|358.6     |standard   |2026-12-14|
+|TX-12140018-00007540|P2P |W-92000 |NULL                      |NULL        |Casablanca|INITIATED |48.7      |micro      |2026-12-14|
+|TX-12140018-00007544|P2P |W-10920 |NULL                      |NULL        |Casablanca|INITIATED |12.86     |micro      |2026-12-14|
+|TX-12140018-00007550|P2M |M-002   |Cafe Andalous 2           |restauration|Casablanca|INITIATED |146.97    |standard   |2026-12-14|
+|TX-12140018-00007554|P2M |M-003   |Epicerie Atlas 3          |epicerie    |Casablanca|INITIATED |54.19     |standard   |2026-12-14|
++--------------------+----+--------+--------------------------+------------+----------+----------+----------+-----------+----------+
+only showing top 8 rows
++----+------+--------------+
+|type|lignes|avec_categorie|
++----+------+--------------+
+| P2M| 19698|         19698|
+| P2P|  8293|             0|
++----+------+--------------+
+doublons (tx_id, status) dans le Silver : 0
++-----------+-----+
+|amount_band|count|
++-----------+-----+
+|      eleve|   64|
+|      micro| 8301|
+|   standard|19626|
++-----------+-----+
+partitions (dossiers city=…/event_date=…) : 10
+=== cellule de code 9
++-------------------+-------------------+----------+-----+-----------+----------+
+|debut              |fin                |city      |nb_tx|nb_rejected|taux_rejet|
++-------------------+-------------------+----------+-----+-----------+----------+
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Marrakech |362  |60         |0.166     |
+|2026-12-14 00:15:00|2026-12-14 00:25:00|Marrakech |247  |36         |0.146     |
+|2026-12-14 00:10:00|2026-12-14 00:20:00|Meknes    |49   |7          |0.143     |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Tanger    |345  |41         |0.119     |
+|2026-12-14 00:15:00|2026-12-14 00:25:00|Meknes    |156  |18         |0.115     |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Kenitra   |240  |27         |0.113     |
+|2026-12-14 00:15:00|2026-12-14 00:25:00|Tanger    |224  |24         |0.107     |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Rabat     |601  |61         |0.101     |
+|2026-12-14 00:05:00|2026-12-14 00:15:00|Casablanca|10   |1          |0.1       |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Tetouan   |172  |17         |0.099     |
++-------------------+-------------------+----------+-----+-----------+----------+
+fenêtres glissantes fermées : 51
++---------+-------------------+-------------------+-------+-----+-------------+----------+
+|device_id|debut              |fin                |duree_s|nb_tx|nb_evenements|nb_wallets|
++---------+-------------------+-------------------+-------+-----+-------------+----------+
+|D-cd566b |2026-12-14 00:18:16|2026-12-14 00:30:12|416    |7    |20           |1         |
+|D-88471e |2026-12-14 00:18:47|2026-12-14 00:31:01|434    |7    |20           |1         |
+|D-3e76c2 |2026-12-14 00:18:39|2026-12-14 00:29:47|368    |6    |17           |1         |
+|D-bc7228 |2026-12-14 00:17:08|2026-12-14 00:30:10|482    |6    |18           |1         |
+|D-4ecf98 |2026-12-14 00:19:24|2026-12-14 00:32:23|479    |6    |18           |1         |
+|D-18807a |2026-12-14 00:21:45|2026-12-14 00:32:39|354    |6    |18           |1         |
+|D-de4735 |2026-12-14 00:18:17|2026-12-14 00:32:36|559    |6    |18           |1         |
+|D-4cf640 |2026-12-14 00:18:38|2026-12-14 00:27:43|245    |5    |15           |1         |
+|D-aa1be1 |2026-12-14 00:20:45|2026-12-14 00:31:34|349    |5    |16           |1         |
+|D-0f48a1 |2026-12-14 00:17:34|2026-12-14 00:28:31|357    |5    |17           |1         |
++---------+-------------------+-------------------+-------+-----+-------------+----------+
+sessions fermées : 1781
+=== cellule de code 10
+offsets/ : ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51']
+commits/ : ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '49', '50', '51']
+--- contenu de checkpoints/silver_clean/offsets/51 ---
+v1
+{"batchWatermarkMs":1797208409000,"batchTimestampMs":1797209040006,"conf":{"spark.sql.streaming.stateStore.providerClass":"org.apache.spark.sql.execution.streaming.state.HDFSBackedStateStoreProvider","spark.sql.streaming.join.stateFormatVersion":"2","spark.sql.streaming.stateStore.compression.codec":"lz4","spark.sql.streaming.stateStore.rocksdb.formatVersion":"5","spark.sql.streaming.statefulOperator.useStrictDistribution":"true","spark.sql.streaming.flatMapGroupsWithState.stateFormatVersion":"2","spark.sql.streaming.multipleWatermarkPolicy":"min","spark.sql.streaming.aggregation.stateFormatVersion":"2","spark.sql.shuffle.partitions":"4"}}
+{"transactions":{"2":9853,"1":10173,"0":10123}}
+offsets dans le checkpoint : {2: 9853, 1: 10173, 0: 10123}
+offsets de fin dans Kafka  : {0: 10159, 1: 10195, 2: 9890}
+lignes Silver avant : 29109 | lignes Gold avant : 28
+=== cellule de code 11
+offsets de fin dans Kafka : {0: 11018, 1: 11017, 2: 10661}
+messages produits pendant l'arrêt : 2452
+=== cellule de code 12
+premier batch après redémarrage : batchId = 52 | lignes lues = 2556
+  startOffset : {2: 9853, 1: 10173, 0: 10123}
+  endOffset   : {2: 10668, 1: 11018, 0: 11019}
+reprise exactement à l'offset du checkpoint : True
+=== cellule de code 13
+producteur arrêté | offsets de fin dans Kafka : {0: 11229, 1: 11204, 2: 10925}
+rattrapage terminé en 29 s : True True
+sessions_device        batch= 57 lignes=   293 watermark=2026-12-14T00:36:29.000Z  ignorées(retard)=4
+gold_kpi_city_10min    batch= 52 lignes=   292 watermark=2026-12-14T00:36:30.000Z  ignorées(retard)=2
+rejet_sliding          batch= 57 lignes=   293 watermark=2026-12-14T00:36:29.000Z  ignorées(retard)=4
+silver_clean           batch= 54 lignes=   293 watermark=2026-12-14T00:36:29.000Z  ignorées(retard)=4
+=== cellule de code 14
+dernier offsets/54 : {2: 10925, 1: 11204, 0: 11229} | Kafka : {0: 11229, 1: 11204, 2: 10925}
+messages Kafka relus en batch (début → checkpoint)    : 33358
+lignes dans le Silver                                  : 32222
+  dont offsets Kafka distincts                         : 32222   (= lignes : aucun message écrit 2 fois)
+  dont clés (tx_id, status) distinctes                 : 32222   (= lignes : aucun doublon métier)
+messages absents du Silver                             : 1136
+  doublons retirés (clé déjà présente)                 : 636
+  écartés car en retard de plus de 10 min              : 500
+  perdus (aucune explication)                          : 0
+contrôle : Silver + doublons + tardifs + perdus = 33358  (attendu : 33358)
++--------------------+----------+-------------------+-----------------------+----------+
+|tx_id               |status    |event_time         |kafka_time             |retard_min|
++--------------------+----------+-------------------+-----------------------+----------+
+|TX-12140018-00003599|AUTHORIZED|2026-12-14 00:16:56|2026-12-14 00:27:34.038|10.6      |
+|TX-12140018-00005325|INITIATED |2026-12-14 00:21:24|2026-12-14 00:32:00.405|10.6      |
+|TX-12140018-00009367|COMPLETED |2026-12-14 00:31:59|2026-12-14 00:42:32.351|10.6      |
+|TX-12140018-00004526|COMPLETED |2026-12-14 00:19:18|2026-12-14 00:30:00.515|10.7      |
+|TX-12140018-00003148|REVERSED  |2026-12-14 00:15:48|2026-12-14 00:26:31.025|10.7      |
++--------------------+----------+-------------------+-----------------------+----------+
+only showing top 5 rows
+=== cellule de code 15
+                                       avant arrêt   après reprise
+offsets checkpoint (somme)                   30149           33358
+offsets de fin Kafka (somme)                 30244           33358
+lignes Silver                                29109           32222
+lignes Gold (fenêtres fermées)                  28              28
+lignes Silver issues d'offsets ≥ checkpoint d'avant (produits pendant/après l'arrêt) : 3113
+lignes ajoutées au Silver : 3113
+=== cellule de code 16
+fenêtres dans le Gold : 28
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+|window_start       |window_end         |city      |nb_evenements|nb_tx|nb_completed|montant_completed_mad|
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Casablanca|3664         |1231 |1115        |211730.27            |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Rabat     |1782         |601  |551         |84420.29             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Marrakech |1054         |362  |302         |46259.5              |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Tanger    |1013         |345  |302         |44247.76             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Fes       |884          |301  |269         |41695.02             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Kenitra   |707          |240  |207         |37883.57             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Oujda     |534          |175  |163         |32030.64             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Meknes    |659          |218  |201         |29296.94             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Tetouan   |516          |172  |158         |28665.99             |
+|2026-12-14 00:20:00|2026-12-14 00:30:00|Agadir    |484          |163  |149         |16638.72             |
+|2026-12-14 00:10:00|2026-12-14 00:20:00|Casablanca|706          |239  |216         |34039.51             |
+|2026-12-14 00:10:00|2026-12-14 00:20:00|Rabat     |348          |119  |105         |15693.42             |
++-------------------+-------------------+----------+-------------+-----+------------+---------------------+
+only showing top 12 rows
+fenêtres Gold dont le nb d'événements diffère du recalcul batch sur le Silver : 1
++-------+-------------------+----------------+----------+-------+-------------+
+|version|timestamp          |operation       |outputMode|epochId|numOutputRows|
++-------+-------------------+----------------+----------+-------+-------------+
+|0      |2026-12-14 00:19:05|STREAMING UPDATE|Append    |0      |0            |
+|1      |2026-12-14 00:19:18|STREAMING UPDATE|Append    |1      |0            |
+|2      |2026-12-14 00:19:37|STREAMING UPDATE|Append    |2      |0            |
+|3      |2026-12-14 00:20:08|STREAMING UPDATE|Append    |3      |0            |
+|4      |2026-12-14 00:20:35|STREAMING UPDATE|Append    |4      |8            |
+|5      |2026-12-14 00:21:05|STREAMING UPDATE|Append    |5      |0            |
+|6      |2026-12-14 00:21:35|STREAMING UPDATE|Append    |6      |0            |
+|7      |2026-12-14 00:22:06|STREAMING UPDATE|Append    |7      |0            |
+|8      |2026-12-14 00:22:35|STREAMING UPDATE|Append    |8      |0            |
+|9      |2026-12-14 00:23:05|STREAMING UPDATE|Append    |9      |0            |
+|10     |2026-12-14 00:23:35|STREAMING UPDATE|Append    |10     |0            |
+|11     |2026-12-14 00:24:06|STREAMING UPDATE|Append    |11     |0            |
+|12     |2026-12-14 00:24:34|STREAMING UPDATE|Append    |12     |0            |
+|13     |2026-12-14 00:25:04|STREAMING UPDATE|Append    |13     |0            |
+|14     |2026-12-14 00:25:33|STREAMING UPDATE|Append    |14     |0            |
+|15     |2026-12-14 00:26:04|STREAMING UPDATE|Append    |15     |0            |
+|16     |2026-12-14 00:26:34|STREAMING UPDATE|Append    |16     |0            |
+|17     |2026-12-14 00:27:03|STREAMING UPDATE|Append    |17     |0            |
+|18     |2026-12-14 00:27:33|STREAMING UPDATE|Append    |18     |0            |
+|19     |2026-12-14 00:28:04|STREAMING UPDATE|Append    |19     |0            |
+|20     |2026-12-14 00:28:34|STREAMING UPDATE|Append    |20     |0            |
+|21     |2026-12-14 00:29:04|STREAMING UPDATE|Append    |21     |0            |
+|22     |2026-12-14 00:29:34|STREAMING UPDATE|Append    |22     |0            |
+|23     |2026-12-14 00:30:04|STREAMING UPDATE|Append    |23     |0            |
+|24     |2026-12-14 00:30:34|STREAMING UPDATE|Append    |24     |0            |
+|25     |2026-12-14 00:31:04|STREAMING UPDATE|Append    |25     |10           |
+|26     |2026-12-14 00:31:34|STREAMING UPDATE|Append    |26     |0            |
+|27     |2026-12-14 00:32:04|STREAMING UPDATE|Append    |27     |0            |
+|28     |2026-12-14 00:32:34|STREAMING UPDATE|Append    |28     |0            |
+|29     |2026-12-14 00:33:04|STREAMING UPDATE|Append    |29     |0            |
+|30     |2026-12-14 00:33:33|STREAMING UPDATE|Append    |30     |0            |
+|31     |2026-12-14 00:34:03|STREAMING UPDATE|Append    |31     |0            |
+|32     |2026-12-14 00:34:34|STREAMING UPDATE|Append    |32     |0            |
+|33     |2026-12-14 00:35:03|STREAMING UPDATE|Append    |33     |0            |
+|34     |2026-12-14 00:35:34|STREAMING UPDATE|Append    |34     |0            |
+|35     |2026-12-14 00:36:04|STREAMING UPDATE|Append    |35     |0            |
+|36     |2026-12-14 00:36:34|STREAMING UPDATE|Append    |36     |0            |
+|37     |2026-12-14 00:37:05|STREAMING UPDATE|Append    |37     |0            |
+|38     |2026-12-14 00:37:34|STREAMING UPDATE|Append    |38     |0            |
+|39     |2026-12-14 00:38:04|STREAMING UPDATE|Append    |39     |0            |
+|40     |2026-12-14 00:38:33|STREAMING UPDATE|Append    |40     |0            |
+|41     |2026-12-14 00:39:04|STREAMING UPDATE|Append    |41     |0            |
+|42     |2026-12-14 00:39:34|STREAMING UPDATE|Append    |42     |0            |
+|43     |2026-12-14 00:40:04|STREAMING UPDATE|Append    |43     |0            |
+|44     |2026-12-14 00:40:34|STREAMING UPDATE|Append    |44     |0            |
+|45     |2026-12-14 00:41:04|STREAMING UPDATE|Append    |45     |10           |
+|46     |2026-12-14 00:41:33|STREAMING UPDATE|Append    |46     |0            |
+|47     |2026-12-14 00:42:04|STREAMING UPDATE|Append    |47     |0            |
+|48     |2026-12-14 00:42:33|STREAMING UPDATE|Append    |48     |0            |
+|49     |2026-12-14 00:43:03|STREAMING UPDATE|Append    |49     |0            |
++-------+-------------------+----------------+----------+-------+-------------+
+only showing top 50 rows
+=== cellule de code 17
+tout est arrêté

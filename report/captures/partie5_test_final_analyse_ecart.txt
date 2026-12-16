@@ -1,0 +1,24 @@
+# Test final Partie 5 (14/12/2026, 00:18-00:50 UTC) - analyse de la fenetre Gold en ecart
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+fenetres Gold : 28 | fenetres en ecart : 1
++-------------------+-------------------+------+-------------+---------+
+|window_start       |window_end         |city  |nb_evenements|nb_silver|
++-------------------+-------------------+------+-------------+---------+
+|2026-12-14 00:00:00|2026-12-14 00:10:00|Tanger|4            |3        |
++-------------------+-------------------+------+-------------+---------+
+
+
+=== fenetre [2026-12-14 00:00:00, 2026-12-14 00:10:00) Tanger : Gold 4 / Silver 3
+evenements de cette fenetre ecartes par le Silver (retard) : 4
+- TX-12140018-00000288 AUTHORIZED event_time=00:07:03 arrivee=00:19:01 retard=12.0 min (p2/o270)
+      silver: batch 2 (lance 00:19:30), watermark batch-1 = 00:08:37 -> ecarte, watermark batch = 00:08:59 -> ecarte
+      gold: batch 1 (lance 00:19:08), watermark batch-1 = 1970 (aucun) -> garde, watermark batch = 00:08:40 -> ecarte
+- TX-12140018-00000346 INITIATED event_time=00:06:01 arrivee=00:19:08 retard=13.1 min (p1/o328)
+      silver: batch 2 (lance 00:19:30), watermark batch-1 = 00:08:37 -> ecarte, watermark batch = 00:08:59 -> ecarte
+      gold: batch 2 (lance 00:19:30), watermark batch-1 = 00:08:40 -> ecarte, watermark batch = 00:09:08 -> ecarte
+- TX-12140018-00000318 COMPLETED event_time=00:04:19 arrivee=00:19:08 retard=14.8 min (p0/o359)
+      silver: batch 2 (lance 00:19:30), watermark batch-1 = 00:08:37 -> ecarte, watermark batch = 00:08:59 -> ecarte
+      gold: batch 2 (lance 00:19:30), watermark batch-1 = 00:08:40 -> ecarte, watermark batch = 00:09:08 -> ecarte
+- TX-12140018-00000535 INITIATED event_time=00:06:43 arrivee=00:19:37 retard=12.9 min (p0/o575)
+      silver: batch 3 (lance 00:20:00), watermark batch-1 = 00:08:59 -> ecarte, watermark batch = 00:09:29 -> ecarte
+      gold: batch 3 (lance 00:20:00), watermark batch-1 = 00:09:08 -> ecarte, watermark batch = 00:09:29 -> ecarte

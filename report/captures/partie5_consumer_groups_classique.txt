@@ -1,0 +1,7 @@
+
+GROUP             TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+sahelpay-demo-cli transactions    0          0               62380           62380           -               -               -
+sahelpay-demo-cli transactions    1          500             62312           61812           -               -               -
+sahelpay-demo-cli transactions    2          0               62976           62976           -               -               -
+
+Consumer group 'sahelpay-demo-cli' has no active members.
