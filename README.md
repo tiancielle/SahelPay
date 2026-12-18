@@ -5,7 +5,7 @@ Binome : Hiba NASRI et Malak SABIR.
 
 Chaine : `producer.py -> Kafka -> Spark Structured Streaming -> MinIO (Bronze/Silver/Gold) -> GraphX / GraphFrames`
 
-Console de demonstration : **SahelPay Ops** (http://localhost:8050), le back-office de l'equipe operations et fraude (voir plus bas).
+Console de demonstration : **SahelPay Ops** (http://localhost:8050). C'est un **bonus de demonstration, hors du perimetre du sujet** : elle n'est demandee par aucune partie et le pipeline Spark fonctionne sans elle (voir plus bas).
 
 ## Avancement
 
@@ -47,6 +47,30 @@ docker compose ps                # tous les services "running" (kafka-init peut 
 
 Le topic Kafka `transactions` (3 partitions) est cree automatiquement. Le bucket `lake` se cree dans la console MinIO.
 
+## Procedure de depart (etape 0 de `CAPTURES.md`)
+
+Avant une execution complete des Parties 4 a 6 : repartir d'un topic et d'un lac propres. **Une seule fois, producteur arrete et aucun notebook en cours.** Commandes PowerShell, dans l'ordre (si la creation repond « already exists », attendre 10 s, supprimer et recreer encore une fois) :
+
+```powershell
+# 1. Topic Kafka : suppression puis recreation (3 partitions)
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic transactions
+Start-Sleep -Seconds 5
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --create --topic transactions --partitions 3 --replication-factor 1
+docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic transactions
+
+# 2. MinIO : sorties du streaming et TOUS les checkpoints (une erreur sur un dossier absent est sans gravite)
+docker exec minio mcli rm --recursive --force local/lake/bronze/transactions_raw/
+docker exec minio mcli rm --recursive --force local/lake/silver/transactions_clean/
+docker exec minio mcli rm --recursive --force local/lake/gold/kpi_city_10min/
+docker exec minio mcli rm --recursive --force local/lake/checkpoints/
+
+# 3. Verifications : il ne doit rester que bronze/history, bronze/reference, silver/transactions_history (+ gold/graph_*)
+docker exec minio mcli ls --recursive local/lake/ | Select-String -NotMatch "graph_"
+curl.exe -s http://localhost:8080/json/ | Select-String activeapps
+```
+
+Ne pas toucher a `bronze/history/`, `bronze/reference/` ni `silver/transactions_history/` (Jalon 1 et Partie 6). Ne pas refaire cette etape entre la Partie 4 et la Partie 5.
+
 ## Donnees
 
 ```bash
@@ -69,6 +93,7 @@ Scenarios injectes par le producteur (verifies en Partie 6) : appareil partage `
 Partie 6, a savoir :
 - le graphe est construit depuis le **Silver historique de la Partie 3** (`lake/silver/transactions_history/`, un seul lancement du producteur), pas depuis le Silver du streaming (plusieurs lancements, appareils tires au hasard a chaque lancement) ;
 - les seuils de detection ont ete fixes **apres observation des donnees** et en connaissant les scenarios injectes : ils ne sont pas independants de la verite terrain, les taux de faux positifs mesures sont donc optimistes ;
+- GraphX calcule `degrees`, `connectedComponents` et `pageRank` sur le **graphe des transferts** demande par le sujet (2 054 wallets, 4 480 aretes `TRANSFERS_TO`) ; degres et composantes sont aussi calcules sur le graphe complet, pour comparaison (seul le graphe complet relie les 12 wallets de l'appareil partage, qui ne se font aucun virement) ;
 - la regle `chaine` (compte -> compte -> commercant, >= 2 000 MAD sur les deux aretes) ne trouve aucun cas : aucun scenario de ce type n'est injecte et les montants generes (log-normaux, mediane ~90 MAD) depassent rarement ce seuil sur les deux aretes a la fois.
 
 ## Ordre d'execution
@@ -86,9 +111,11 @@ Partie 6, a savoir :
 | 7 | `graphx/run_graphx.sh` (voir ci-dessous) | 6 | GraphX Scala : degres, composantes connexes, PageRank |
 | 8 | `notebooks/partie6_graphframes.ipynb` | 6 | GraphFrames : motifs, anomalies, export, comparaison GraphX, visualisation |
 
-Avant une execution complete : etape 0 de `CAPTURES.md` (suppression puis recreation du topic `transactions`, nettoyage de MinIO et des checkpoints). La Partie 5 relit tout le topic depuis le debut et dure au moins ~35 min.
+Avant une execution complete : procedure de depart ci-dessus (etape 0 de `CAPTURES.md`). La Partie 5 relit tout le topic depuis le debut et dure au moins ~35 min.
 
-## Console SahelPay Ops (interface de simulation)
+## Console SahelPay Ops (bonus de demonstration, hors perimetre du sujet)
+
+Cette console n'est demandee par aucune partie du sujet : c'est un ajout pour rendre la chaine visible pendant la soutenance. Elle ne remplace pas Spark (elle lit le topic et le lac, et publie dans le topic) et elle **ne conclut jamais a la fraude** : une regle produit une alerte « a examiner », et l'analyste peut mettre un dossier en revue ou le classer faux positif.
 
 Service `app` du `docker-compose.yml` (image du conteneur jupyter, demarre avec les autres) : `app/server.py` (bibliotheque standard Python + `kafka-python` + `pyarrow`) sert l'application web `app/static/` (HTML, CSS, JavaScript sans framework). Connexion de demonstration pre-remplie.
 
@@ -96,13 +123,13 @@ Service `app` du `docker-compose.yml` (image du conteneur jupyter, demarre avec 
 |---|---|
 | Tableau de bord | KPI des 10 dernieres minutes relus depuis le topic `transactions`, debit, statuts, villes, canaux, meilleurs commercants ; fenetres de la table Gold `kpi_city_10min` lues dans le journal Delta |
 | Transactions | recherche, filtres ; fiche avec le cycle de vie, la partition et l'offset Kafka de chaque statut |
-| Centre de fraude | regles de la Partie 6 (memes seuils) sur les 15 dernieres minutes du flux + resultats batch de `gold/graph_analysis` ; actions bloquer / faux positif / rouvrir |
+| Centre d'alertes | regles de la Partie 6 (memes seuils) sur les 15 dernieres minutes du flux + resultats batch de `gold/graph_analysis` ; cas a examiner ; actions mettre en revue / faux positif / rouvrir |
 | Commercants | les 300 commercants, par categorie et par ville |
 | Pipeline & Data lake | offsets par partition, workers et applications Spark (API du Master), fichiers des couches du lac |
-| Simulation | demarrage / arret de `producer.py --mode kafka`, injection des 3 scenarios de fraude, terminal de paiement |
+| Simulation | demarrage / arret de `producer.py --mode kafka`, injection des 3 scenarios de fraude simules, terminal de paiement |
 
-Regles de la plateforme simulee : un paiement > 5 000 MAD est refuse (INITIATED -> AUTHORIZED -> REJECTED) ; un wallet bloque par l'equipe fraude voit ses paiements suivants refuses (INITIATED -> REJECTED). Ces evenements sont publies dans le topic.
-Limites : les regles temps reel sont calculees en Python (pas par Spark), la liste des wallets bloques est gardee en memoire, et la console ecrit dans le meme topic que le pipeline : ne pas l'utiliser pendant une execution officielle de la Partie 5.
+Regles de la plateforme simulee : un paiement > 5 000 MAD est refuse (INITIATED -> AUTHORIZED -> REJECTED) ; un wallet mis en revue par l'equipe conformite voit ses paiements suivants suspendus (INITIATED -> REJECTED) jusqu'a la levee de la revue. Ces evenements sont publies dans le topic.
+Limites : les regles temps reel sont calculees en Python (pas par Spark), la liste des wallets en revue est gardee en memoire, et la console ecrit dans le meme topic que le pipeline : ne pas l'utiliser pendant une execution officielle de la Partie 5.
 
 ```bash
 docker compose up -d app        # si le service n'est pas deja demarre
@@ -116,7 +143,8 @@ docker exec jupyter bash /workspace/graphx/run_graphx.sh
 ```
 
 `run_graphx.sh` lance `spark-shell` sur le cluster (`spark://spark-master:7077`) depuis le conteneur jupyter, avec les paquets S3A. `spark-shell` compile `graphx/SahelPayGraphX.scala` a la volee (Scala 2.12 de Spark 3.5.3, pas besoin de sbt), puis `graphx/run_graphx.scala` appelle `SahelPayGraphX.main` et quitte.
-Entree : `lake/gold/graph_model/` ; sortie : `lake/gold/graphx_results/{degrees,components,pagerank,timings}`.
+Entree : `lake/gold/graph_model/` ; sortie : `lake/gold/graphx_results/{degrees,components,pagerank,timings}` (`degrees` et `components` ont une colonne `perimetre` : `TRANSFERS_TO` ou `complet`).
+Perimetre : le graphe des transferts (wallets + aretes `TRANSFERS_TO`), obtenu par `subgraph(epred, vpred)` ; sans `vpred`, les appareils et commercants resteraient dans le sous-graphe comme sommets isoles.
 
 ## Organisation du lac (MinIO, bucket `lake`)
 

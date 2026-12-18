@@ -26,7 +26,7 @@ const STATUTS = { INITIATED: "Initiée", AUTHORIZED: "Autorisée", COMPLETED: "E
 const badge = (s) => `<span class="badge ${s}">${STATUTS[s] || s}</span>`;
 const typeTx = (t) => `<span class="etiquette ${String(t).toLowerCase()}">${t === "P2M" ? "Paiement" : "Virement"}</span>`;
 const NOMS = { appareil_partage: "Appareil partagé", cycle: "Cycle de virements", collecteur: "Compte collecteur", chaine: "Chaîne compte → commerçant", manuel: "Blocage manuel" };
-const DOSSIER = { ouvert: "Ouvert", bloque: "Wallets bloqués", faux_positif: "Faux positif" };
+const DOSSIER = { ouvert: "À examiner", bloque: "Mis en revue", faux_positif: "Faux positif" };
 
 /* =================================================================== session */
 function demarrer() {
@@ -49,7 +49,7 @@ function boucle(fn, ms) { const run = () => fn().catch((e) => console.warn(e)); 
 const PAGES = {
   "tableau-de-bord": { titre: "Tableau de bord", fil: "Supervision · 10 dernières minutes", rendre: pageTableau },
   transactions: { titre: "Transactions", fil: "Opérations · lues depuis le topic Kafka", rendre: pageTransactions },
-  fraude: { titre: "Centre de fraude", fil: "Risques · règles de l'analyse de graphe", rendre: pageFraude },
+  fraude: { titre: "Centre d'alertes", fil: "Risques · règles de l'analyse de graphe", rendre: pageFraude },
   commercants: { titre: "Commerçants", fil: "Réseau d'acceptation · 300 commerçants", rendre: pageCommercants },
   pipeline: { titre: "Pipeline & Data lake", fil: "Plateforme · Kafka → Spark → Delta Lake", rendre: pagePipeline },
   simulation: { titre: "Centre de simulation", fil: "Démonstration · trafic, fraudes, terminal de paiement", rendre: pageSimulation },
@@ -195,7 +195,7 @@ async function ouvrirTx(id) {
     ouvrirTiroir(`<div class="tiroir-tete"><button class="fermer" title="Fermer"><svg><use href="#i-close"/></svg></button>
         <div>${typeTx(f.type)} &nbsp;${badge(f.statut)}</div><div class="montant">${mad(f.montant)}</div><div class="mono">${esc(f.tx_id)}</div></div>
       <div class="tiroir-corps">
-        <section><h4>Parties</h4><dl class="def"><dt>Payeur</dt><dd>${lienW(f.payeur)} ${f.bloque ? `<span class="badge bloque">bloqué</span>` : ""}</dd>
+        <section><h4>Parties</h4><dl class="def"><dt>Payeur</dt><dd>${lienW(f.payeur)} ${f.bloque ? `<span class="badge bloque">en revue</span>` : ""}</dd>
           <dt>Bénéficiaire</dt><dd>${f.marchand ? `${esc(f.marchand.name)} <small class="faible">(${f.marchand.category}, ${f.marchand.city})</small>` : lienW(f.beneficiaire)}</dd>
           <dt>Appareil</dt><dd class="mono">${esc(f.appareil)}</dd><dt>Canal · ville</dt><dd>${esc(f.canal)} · ${esc(f.ville)}</dd>
           <dt>Origine</dt><dd>${f.origine === "terminal" ? "Terminal de paiement / scénario (console)" : "Flux applicatif (producteur)"}</dd>
@@ -207,13 +207,13 @@ async function ouvrirTx(id) {
         <section><h4>Dernières opérations du payeur</h4>${f.historique_payeur.length ? `<table class="table"><tbody>${f.historique_payeur.map((h) =>
           `<tr class="clic" data-tx="${h.tx_id}"><td class="faible">${heure(h.debut)}</td><td>${typeTx(h.type)}</td><td class="mono">${esc(h.beneficiaire)}</td><td class="num">${fmt(h.montant, 2)}</td><td>${badge(h.statut)}</td></tr>`).join("")}</tbody></table>` : `<div class="vide">Aucune autre opération dans la fenêtre de lecture.</div>`}</section>
         <section><h4>Actions</h4><div class="actions">${f.bloque
-          ? `<button class="btn secondaire" id="act-debloquer">Débloquer ${esc(f.payeur)}</button>`
-          : `<button class="btn danger" id="act-bloquer">Bloquer le wallet ${esc(f.payeur)}</button>`}</div>
-          <p class="note">Un wallet bloqué voit ses paiements suivants refusés (statut REJECTED publié dans Kafka).</p></section>
+          ? `<button class="btn secondaire" id="act-debloquer">Lever la revue de ${esc(f.payeur)}</button>`
+          : `<button class="btn danger" id="act-bloquer">Mettre ${esc(f.payeur)} en revue</button>`}</div>
+          <p class="note">Pendant la revue, les paiements suivants du wallet sont suspendus (statut REJECTED publié dans Kafka) jusqu'à la décision de l'équipe. Une mise en revue n'est pas une conclusion de fraude.</p></section>
       </div>`);
     const b = $("#act-bloquer"), d = $("#act-debloquer");
-    if (b) b.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: f.payeur, action: "bloquer", wallets: [f.payeur] }); toast(`Wallet <b>${f.payeur}</b> bloqué`, true); dessiner(); };
-    if (d) d.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: f.payeur, action: "rouvrir", wallets: [f.payeur] }); toast(`Wallet <b>${f.payeur}</b> débloqué`); dessiner(); };
+    if (b) b.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: f.payeur, action: "bloquer", wallets: [f.payeur] }); toast(`Wallet <b>${f.payeur}</b> mis en revue`, true); dessiner(); };
+    if (d) d.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: f.payeur, action: "rouvrir", wallets: [f.payeur] }); toast(`Revue levée pour <b>${f.payeur}</b>`); dessiner(); };
     return f;
   };
   clearInterval(minuterieTiroir);
@@ -225,18 +225,18 @@ async function ouvrirWallet(w) {
   clearInterval(minuterieTiroir);
   const f = await get("/api/wallet?id=" + encodeURIComponent(w));
   ouvrirTiroir(`<div class="tiroir-tete"><button class="fermer" title="Fermer"><svg><use href="#i-close"/></svg></button>
-      <div>Wallet ${f.bloque ? `<span class="badge bloque">bloqué</span>` : `<span class="badge COMPLETED">actif</span>`}</div>
+      <div>Wallet ${f.bloque ? `<span class="badge bloque">en revue</span>` : `<span class="badge COMPLETED">actif</span>`}</div>
       <div class="montant mono">${esc(f.wallet)}</div><div class="mono">${f.appareils.length} appareil(s) : ${f.appareils.map(esc).join(", ") || "—"}</div></div>
     <div class="tiroir-corps">
       <section><h4>Sur la fenêtre de lecture</h4><dl class="def"><dt>Envoyé (effectué)</dt><dd>${mad(f.envoye)}</dd><dt>Reçu (effectué)</dt><dd>${mad(f.recu)}</dd>
-        ${f.bloque ? `<dt>Motif du blocage</dt><dd>${esc(f.bloque.motif)}</dd>` : ""}</dl></section>
+        ${f.bloque ? `<dt>Motif de la mise en revue</dt><dd>${esc(f.bloque.motif)}</dd>` : ""}</dl></section>
       <section><h4>Opérations</h4>${f.transactions.length ? `<table class="table"><tbody>${f.transactions.map((h) =>
         `<tr class="clic" data-tx="${h.tx_id}"><td class="faible">${heure(h.debut)}</td><td>${h.payeur === f.wallet ? "↑ envoi" : "↓ reçu"}</td><td class="mono">${esc(h.payeur === f.wallet ? h.beneficiaire : h.payeur)}</td><td class="num">${fmt(h.montant, 2)}</td><td>${badge(h.statut)}</td></tr>`).join("")}</tbody></table>` : `<div class="vide">Aucune opération lue pour ce wallet.</div>`}</section>
-      <section><h4>Actions</h4>${f.bloque ? `<button class="btn secondaire" id="w-debloquer">Débloquer</button>` : `<button class="btn danger" id="w-bloquer">Bloquer ce wallet</button>`}</section>
+      <section><h4>Actions</h4>${f.bloque ? `<button class="btn secondaire" id="w-debloquer">Lever la revue</button>` : `<button class="btn danger" id="w-bloquer">Mettre ce wallet en revue</button>`}</section>
     </div>`);
   const b = $("#w-bloquer"), d = $("#w-debloquer");
-  if (b) b.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: w, action: "bloquer", wallets: [w] }); toast(`Wallet <b>${w}</b> bloqué`, true); ouvrirWallet(w); };
-  if (d) d.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: w, action: "rouvrir", wallets: [w] }); toast(`Wallet <b>${w}</b> débloqué`); ouvrirWallet(w); };
+  if (b) b.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: w, action: "bloquer", wallets: [w] }); toast(`Wallet <b>${w}</b> mis en revue`, true); ouvrirWallet(w); };
+  if (d) d.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: w, action: "rouvrir", wallets: [w] }); toast(`Revue levée pour <b>${w}</b>`); ouvrirWallet(w); };
 }
 
 /* =================================================================== pages */
@@ -261,7 +261,7 @@ function pageTableau(el) {
         <table class="table"><thead><tr><th>Commerçant</th><th>Catégorie</th><th>Ville</th><th class="num">Opérations</th><th class="num">Montant</th></tr></thead><tbody id="t-top"></tbody></table></div>
     </div>
     <div class="grille g-12">
-      <div class="carte"><div class="carte-tete"><div><h2>Alertes récentes</h2><small>règles de fraude sur les 15 dernières minutes</small></div><a href="#/fraude">Centre de fraude →</a></div><div id="d-alertes"></div></div>
+      <div class="carte"><div class="carte-tete"><div><h2>Alertes récentes</h2><small>règles de détection sur les 15 dernières minutes : cas à examiner</small></div><a href="#/fraude">Centre d'alertes →</a></div><div id="d-alertes"></div></div>
       <div class="carte"><div class="carte-tete"><div><h2>Couche Gold · <code>kpi_city_10min</code></h2><small id="gold-info">table Delta Lake alimentée par Spark Structured Streaming</small></div></div><div class="graphe" id="c-gold"></div></div>
     </div>`;
   boucle(async () => {
@@ -323,7 +323,7 @@ function pageTransactions(el) {
     $("#t-tx").innerHTML = r.lignes.length ? r.lignes.map((t) => {
       const neuf = !premier && !vus.has(t.tx_id); vus.add(t.tx_id);
       return `<tr class="clic ${t.origine === "terminal" ? "terminal" : ""} ${neuf ? "nouveau" : ""}" data-tx="${t.tx_id}"><td class="faible">${heure(t.debut)}</td><td class="mono">${esc(t.tx_id)}</td><td>${typeTx(t.type)}</td>
-        <td class="mono">${esc(t.payeur)}${t.bloque ? ' <span class="badge bloque">bloqué</span>' : ""}</td><td>${t.beneficiaire_nom ? esc(t.beneficiaire_nom) : `<span class="mono">${esc(t.beneficiaire)}</span>`}</td>
+        <td class="mono">${esc(t.payeur)}${t.bloque ? ' <span class="badge bloque">en revue</span>' : ""}</td><td>${t.beneficiaire_nom ? esc(t.beneficiaire_nom) : `<span class="mono">${esc(t.beneficiaire)}</span>`}</td>
         <td>${esc(t.ville)}</td><td class="faible">${esc(t.canal)}</td><td class="num"><b>${fmt(t.montant, 2)}</b></td><td>${badge(t.statut)}</td></tr>`;
     }).join("") : `<tr><td colspan="9"><div class="vide">Aucune transaction ne correspond aux filtres.</div></td></tr>`;
   }
@@ -333,14 +333,14 @@ function pageTransactions(el) {
 let ongletFraude = "direct";
 function pageFraude(el) {
   el.innerHTML = `<div class="bandeau">
-      <div class="kpi accent"><span>Dossiers ouverts</span><b id="f-ouverts">—</b><em>à traiter</em></div>
-      <div class="kpi"><span>Wallets bloqués</span><b id="f-bloques">—</b><em>paiements refusés</em></div>
-      <div class="kpi"><span>Tentatives refusées</span><b id="f-rejets">—</b><em>depuis des wallets bloqués (15 min)</em></div>
+      <div class="kpi accent"><span>Dossiers ouverts</span><b id="f-ouverts">—</b><em>à examiner</em></div>
+      <div class="kpi"><span>Wallets en revue</span><b id="f-bloques">—</b><em>paiements suspendus</em></div>
+      <div class="kpi"><span>Paiements suspendus</span><b id="f-rejets">—</b><em>depuis des wallets en revue (15 min)</em></div>
       <div class="kpi"><span>Faux positifs</span><b id="f-fp">—</b><em>classés par l'équipe</em></div>
     </div>
     <div class="onglets"><button data-o="direct">Détection temps réel</button><button data-o="graphe">Analyse de graphe (GraphFrames)</button></div>
     <div id="f-contenu"></div>
-    <div class="carte"><div class="carte-tete"><div><h2>Wallets bloqués</h2><small>leurs paiements suivants sont refusés par la plateforme</small></div></div><div id="f-liste-bloques"></div></div>`;
+    <div class="carte"><div class="carte-tete"><div><h2>Wallets en revue</h2><small>leurs paiements sont suspendus pendant l'examen ; aucune conclusion de fraude n'est tirée automatiquement</small></div></div><div id="f-liste-bloques"></div></div>`;
   $$(".onglets button").forEach((b) => { b.classList.toggle("actif", b.dataset.o === ongletFraude); b.onclick = () => { ongletFraude = b.dataset.o; route(); }; });
   const carte = (a, direct) => `<div class="carte dossier ${a.dossier || ""}">
       <div><div style="display:flex;gap:8px;align-items:center">${direct ? `<span class="badge ${a.dossier}">${DOSSIER[a.dossier]}</span><small class="faible">${ilya(a.vu)}</small>` : `<span class="etiquette">Partie 6 · batch</span>`}</div>
@@ -351,8 +351,8 @@ function pageFraude(el) {
         <div class="note">${esc(a.detail)}</div>
         <div class="wallets" style="margin-top:8px">${(a.wallets || []).slice(0, 14).map((w) => `<code class="lien" data-wallet="${esc(w)}">${esc(w)}</code>`).join("")}${(a.wallets || []).length > 14 ? `<code>+${a.wallets.length - 14}</code>` : ""}</div>
         ${direct ? `<div class="actions">${a.dossier === "ouvert"
-          ? `<button class="btn danger petit" data-act="bloquer">Bloquer ${a.wallets.filter((w) => w.startsWith("W-")).length} wallet(s)</button><button class="btn secondaire petit" data-act="faux_positif">Classer faux positif</button>`
-          : `<button class="btn secondaire petit" data-act="rouvrir">Rouvrir le dossier</button>`}${a.rejets ? `<span class="note">${a.rejets} tentative(s) refusée(s) depuis le blocage</span>` : ""}</div>` : ""}
+          ? `<button class="btn danger petit" data-act="bloquer">Mettre ${a.wallets.filter((w) => w.startsWith("W-")).length} wallet(s) en revue</button><button class="btn secondaire petit" data-act="faux_positif">Classer faux positif</button>`
+          : `<button class="btn secondaire petit" data-act="rouvrir">Rouvrir le dossier</button>`}${a.rejets ? `<span class="note">${a.rejets} paiement(s) suspendu(s) depuis la mise en revue</span>` : ""}</div>` : ""}
       </div>
       <div>${a.aretes ? reseau(a) : reseauBatch(a)}</div></div>`;
   async function charger() {
@@ -362,8 +362,8 @@ function pageFraude(el) {
     $("#f-rejets").textContent = al.reduce((s, a) => s + (a.rejets || 0), 0);
     $("#f-fp").textContent = al.filter((a) => a.dossier === "faux_positif").length;
     $("#f-liste-bloques").innerHTML = bl.length ? `<table class="table"><thead><tr><th>Wallet</th><th>Motif</th><th>Depuis</th><th></th></tr></thead><tbody>${bl.map((b) =>
-      `<tr><td>${lienW(b.wallet)}</td><td>${esc(b.motif)}</td><td class="faible">${ilya(b.depuis)}</td><td class="num"><button class="btn secondaire petit" data-deb="${esc(b.wallet)}">Débloquer</button></td></tr>`).join("")}</tbody></table>`
-      : `<div class="vide">Aucun wallet bloqué.</div>`;
+      `<tr><td>${lienW(b.wallet)}</td><td>${esc(b.motif)}</td><td class="faible">${ilya(b.depuis)}</td><td class="num"><button class="btn secondaire petit" data-deb="${esc(b.wallet)}">Lever la revue</button></td></tr>`).join("")}</tbody></table>`
+      : `<div class="vide">Aucun wallet en revue.</div>`;
     $$("[data-deb]").forEach((b) => (b.onclick = async () => { await post("/api/dossier", { type: "manuel", entite: b.dataset.deb, action: "rouvrir", wallets: [b.dataset.deb] }); charger(); }));
     if (ongletFraude !== "direct") return;
     $("#f-contenu").innerHTML = al.length ? `<div class="dossiers">${al.map((a) => carte(a, true)).join("")}</div>`
@@ -371,7 +371,7 @@ function pageFraude(el) {
     $$(".dossier").forEach((c, i) => $$("[data-act]", c).forEach((b) => (b.onclick = async () => {
       const a = al[i];
       await post("/api/dossier", { type: a.type, entite: a.entite, action: b.dataset.act, wallets: a.wallets });
-      toast(b.dataset.act === "bloquer" ? `Dossier <b>${NOMS[a.type]}</b> : ${a.wallets.filter((w) => w.startsWith("W-")).length} wallet(s) bloqué(s)` : b.dataset.act === "faux_positif" ? "Dossier classé faux positif" : "Dossier rouvert", b.dataset.act === "bloquer");
+      toast(b.dataset.act === "bloquer" ? `Dossier <b>${NOMS[a.type]}</b> : ${a.wallets.filter((w) => w.startsWith("W-")).length} wallet(s) mis en revue` : b.dataset.act === "faux_positif" ? "Dossier classé faux positif" : "Dossier rouvert", b.dataset.act === "bloquer");
       charger();
     })));
   }
@@ -489,7 +489,7 @@ function pageSimulation(el) {
           <label>Montant (MAD)<input class="champ" id="t-montant" type="number" min="1" step="0.01" value="250"></label>
           <label>&nbsp;<button class="btn primaire" type="submit">Valider l'opération</button></label>
         </form>
-        <p class="note">Règles de la plateforme : plafond de 5 000 MAD par opération, paiements refusés pour un wallet bloqué par l'équipe fraude.</p></div>
+        <p class="note">Règles de la plateforme : plafond de 5 000 MAD par opération, paiements suspendus pour un wallet mis en revue par l'équipe conformité.</p></div>
       <div class="carte"><div class="carte-tete"><div><h2>Suivi de l'opération</h2><small>chaque étape s'affiche quand l'événement revient du topic Kafka</small></div></div><div id="t-suivi"><div class="vide">Aucune opération saisie.</div></div></div>
     </div>`;
   $("#s-taux").oninput = (e) => ($("#s-taux-val").textContent = e.target.value);
@@ -498,7 +498,7 @@ function pageSimulation(el) {
   $$("[data-sc]").forEach((b) => (b.onclick = async () => {
     const r = await post("/api/injecter", { scenario: b.dataset.sc });
     if (r.erreur) return toast(r.erreur, true);
-    toast(`<b>${NOMS[b.dataset.sc]}</b> : ${r.transactions} transactions publiées. L'alerte va apparaître dans le <a href="#/fraude" style="color:#f2a93b">centre de fraude</a>.`, true);
+    toast(`<b>${NOMS[b.dataset.sc]}</b> : ${r.transactions} transactions publiées. L'alerte va apparaître dans le <a href="#/fraude" style="color:#f2a93b">centre d'alertes</a>.`, true);
   }));
   const basculer = () => { $$("#t-type button").forEach((b) => b.classList.toggle("actif", b.dataset.t === terminal.type));
     $$(".p2m").forEach((x) => (x.hidden = terminal.type !== "P2M")); $$(".p2p").forEach((x) => (x.hidden = terminal.type !== "P2P")); };

@@ -3,10 +3,11 @@
 Serveur HTTP (bibliotheque standard + kafka-python + pyarrow) :
   - sert l'application web (app/static) ;
   - lit le topic Kafka "transactions" en continu : flux en direct, fiches transaction, KPI,
-    regles de fraude de la Partie 6 appliquees aux 15 dernieres minutes ;
+    regles de detection de la Partie 6 appliquees aux 15 dernieres minutes ;
   - publie dans Kafka les paiements saisis dans le terminal de paiement et les fraudes injectees ;
   - lance / arrete le producteur (scripts/producer.py) pour le trafic automatique ;
-  - gere les dossiers de fraude : un wallet bloque voit ses paiements suivants refuses ;
+  - gere les dossiers d'alerte : un wallet mis en revue voit ses paiements suivants suspendus
+    (aucune conclusion automatique de fraude : la decision revient a l'equipe conformite) ;
   - lit dans MinIO la couche Gold (Delta kpi_city_10min), l'analyse de graphe et l'etat du lac.
 
 Lancement : service "app" du docker-compose -> http://localhost:8050
@@ -463,7 +464,7 @@ def payer(corps):
           "device_id": corps.get("appareil") or "D-ops" + payeur[-3:], "city": tx["city"],
           "channel": corps.get("canal") or "APP", "amount_mad": montant}
     if payeur in bloques:
-        statuts, motif = ["INITIATED", "REJECTED"], "wallet bloqué par l'équipe fraude"
+        statuts, motif = ["INITIATED", "REJECTED"], "wallet mis en revue par l'équipe conformité : paiement suspendu"
     elif montant > 5000:
         statuts, motif = ["INITIATED", "AUTHORIZED", "REJECTED"], "plafond de 5 000 MAD par opération dépassé"
     else:
@@ -538,7 +539,7 @@ def action_dossier(corps):
         for w in wallets:
             bloques[w] = {"depuis": time.time(), "motif": f"{typ} {entite}"}
         dossiers[cle] = {"statut": "bloque", "maj": time.time()}
-        tracer(f"Dossier {typ} {entite} : {len(wallets)} wallet(s) bloqué(s)", "alerte")
+        tracer(f"Dossier {typ} {entite} : {len(wallets)} wallet(s) mis en revue", "alerte")
     elif action == "faux_positif":
         dossiers[cle] = {"statut": "faux_positif", "maj": time.time()}
         tracer(f"Dossier {typ} {entite} classé faux positif")
@@ -546,7 +547,7 @@ def action_dossier(corps):
         for w in wallets:
             bloques.pop(w, None)
         dossiers.pop(cle, None)
-        tracer(f"Dossier {typ} {entite} rouvert, wallets débloqués")
+        tracer(f"Dossier {typ} {entite} rouvert, revue levée")
     else:
         return {"erreur": "Action inconnue"}
     return {"ok": True, "wallets_bloques": len(bloques)}

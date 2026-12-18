@@ -14,11 +14,11 @@
   <div class="connexion-visuel">
     <div class="marque grande"><svg viewBox="0 0 40 40" class="logo"><use href="#logo"/></svg><div><b>SahelPay</b><span>Ops</span></div></div>
     <h1>Le back-office de la plateforme<br>de paiement mobile.</h1>
-    <p>Supervision des transactions en temps réel, détection de fraude et pilotage du pipeline Big Data
+    <p>Supervision des transactions en temps réel, repérage des cas inhabituels à examiner et pilotage du pipeline Big Data
       (Kafka · Spark Structured Streaming · Delta Lake · GraphFrames).</p>
     <ul class="points">
       <li><b>Temps réel</b> chaque paiement est relu depuis le topic Kafka</li>
-      <li><b>Fraude</b> les règles de l'analyse de graphe appliquées au flux</li>
+      <li><b>Alertes</b> les règles de l'analyse de graphe appliquées au flux</li>
       <li><b>Data lake</b> Bronze, Silver et Gold dans MinIO</li>
     </ul>
     <svg class="dunes" viewBox="0 0 800 200" preserveAspectRatio="none"><path d="M0 120c120-60 240-60 380-10s260 40 420-30v120H0z" fill="#e8d3a8" opacity=".18"/><path d="M0 160c160-40 300-40 440 0s240 20 360-20v80H0z" fill="#e8d3a8" opacity=".28"/></svg>
@@ -41,7 +41,7 @@
     <nav id="nav">
       <a href="#/tableau-de-bord" data-page="tableau-de-bord"><svg><use href="#i-dash"/></svg>Tableau de bord</a>
       <a href="#/transactions" data-page="transactions"><svg><use href="#i-tx"/></svg>Transactions</a>
-      <a href="#/fraude" data-page="fraude"><svg><use href="#i-shield"/></svg>Centre de fraude<span class="compteur" id="nav-alertes" hidden>0</span></a>
+      <a href="#/fraude" data-page="fraude"><svg><use href="#i-shield"/></svg>Centre d'alertes<span class="compteur" id="nav-alertes" hidden>0</span></a>
       <a href="#/commercants" data-page="commercants"><svg><use href="#i-store"/></svg>Commerçants</a>
       <a href="#/pipeline" data-page="pipeline"><svg><use href="#i-pipe"/></svg>Pipeline &amp; Data lake</a>
       <a href="#/simulation" data-page="simulation"><svg><use href="#i-play"/></svg>Centre de simulation</a>
@@ -61,7 +61,7 @@
       <form class="recherche" id="form-recherche"><svg><use href="#i-search"/></svg><input id="recherche" placeholder="Rechercher une transaction, un wallet, un appareil…"></form>
       <div class="direct"><span class="point"></span>En direct</div>
       <div class="utilisateur" id="utilisateur">
-        <div class="avatar">HN</div><div><b>Hiba Nasri</b><small>Analyste fraude</small></div>
+        <div class="avatar">HN</div><div><b>Hiba Nasri</b><small>Analyste conformité</small></div>
         <button class="btn fantome petit" id="deconnexion" title="Se déconnecter">Déconnexion</button>
       </div>
     </header>

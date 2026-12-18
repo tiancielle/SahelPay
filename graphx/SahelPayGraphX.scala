@@ -2,6 +2,8 @@
 //
 // Entree  : lake/gold/graph_model/vertices et edges (Parquet, produits par partie6_preparation.ipynb)
 // Sortie  : lake/gold/graphx_results/{degrees,components,pagerank,timings} (Parquet)
+// Perimetre : degres, composantes connexes et PageRank sur le graphe des transferts (wallets + TRANSFERS_TO) ;
+//             degres et composantes aussi sur le graphe complet, pour comparaison.
 // Lancement : docker exec jupyter bash /workspace/graphx/run_graphx.sh
 //
 // GraphX travaille sur des RDD : un sommet = (VertexId: Long, attribut), une arete = Edge(srcId, dstId, attribut).
@@ -49,9 +51,13 @@ object SahelPayGraphX {
       println(s"sommets = ${graphe.vertices.count()} | aretes = ${graphe.edges.count()}")
     }
 
-    // sous-graphe des virements (wallet -> wallet) : meme sous-graphe que celui compare avec GraphFrames
-    val transferts = graphe.subgraph(epred = t => t.attr._1 == "TRANSFERS_TO").cache()
-    println(s"sous-graphe TRANSFERS_TO : ${transferts.edges.count()} aretes")
+    // graphe des transferts demande par le sujet : les 2 054 wallets et les seules aretes TRANSFERS_TO.
+    // vpred retire les appareils et les commercants : sans lui, subgraph garde les 5 181 sommets
+    // et chaque appareil ou commercant deviendrait une composante isolee.
+    val transferts = graphe.subgraph(
+      epred = t => t.attr._1 == "TRANSFERS_TO",
+      vpred = (_, attr) => attr._2 == "wallet").cache()
+    println(s"graphe des transferts : ${transferts.vertices.count()} sommets (wallets) | ${transferts.edges.count()} aretes TRANSFERS_TO")
 
     // ---------- 2. Degres (graphe complet et sous-graphe des virements) ----------
     def degres(g: Graph[(String, String), (String, Long, Double)], perimetre: String) = {
@@ -70,16 +76,27 @@ object SahelPayGraphX {
     println("Top 5 des appareils par nombre de wallets (in-degre, graphe complet) :")
     degDF.filter(col("perimetre") === "complet" && col("type") === "device").orderBy(col("in_degree").desc).show(5, false)
 
-    // ---------- 3. Composantes connexes (graphe complet, aretes vues sans direction) ----------
-    val ccDF = chrono("connectedComponents (graphe complet)", mesures) {
-      val cc = graphe.connectedComponents().vertices      // (vid, plus petit vid de sa composante)
-        .join(graphe.vertices).map { case (vid, (comp, (id, t))) => (vid, id, t, comp) }
-        .toDF("vid", "id", "type", "component").cache()
-      cc.count(); cc
+    // ---------- 3. Composantes connexes (aretes vues sans direction) ----------
+    // (a) sur le graphe des transferts, comme le demande le sujet ;
+    // (b) sur le graphe complet, garde pour comparaison : les liens USES_DEVICE et PAYS relient
+    //     des wallets qui ne se font aucun virement (par exemple les 12 wallets de D-SHARED01).
+    def composantes(g: Graph[(String, String), (String, Long, Double)], perimetre: String) =
+      g.connectedComponents().vertices                    // (vid, plus petit vid de sa composante)
+        .join(g.vertices).map { case (vid, (comp, (id, t))) => (perimetre, vid, id, t, comp) }
+        .toDF("perimetre", "vid", "id", "type", "component")
+    val ccT = chrono("connectedComponents (transferts)", mesures) {
+      val c = composantes(transferts, "TRANSFERS_TO").cache(); c.count(); c
     }
-    println("Composantes connexes : nombre et tailles des plus grandes")
-    println(s"nombre de composantes = ${ccDF.select("component").distinct().count()}")
-    ccDF.groupBy("component").count().orderBy(col("count").desc).show(5, false)
+    val ccC = chrono("connectedComponents (graphe complet)", mesures) {
+      val c = composantes(graphe, "complet").cache(); c.count(); c
+    }
+    for ((nom, cc) <- Seq(("graphe des transferts", ccT), ("graphe complet", ccC))) {
+      val tailles = cc.groupBy("component").count()
+      println(s"Composantes connexes, $nom : ${tailles.count()} composantes, dont " +
+        s"${tailles.filter(col("count") === 1).count()} sommets isoles (taille 1)")
+      tailles.groupBy(col("count").as("taille")).count().orderBy(col("taille").desc).show(10, false)
+    }
+    val ccDF = ccT.union(ccC)
 
     // ---------- 4. PageRank sur le graphe des virements ----------
     val prDF = chrono("pageRank (virements, tol=0.0001)", mesures) {

@@ -59,14 +59,14 @@ Ensuite : dernière cellule (arrêt), puis vérifier `activeapps` vide.
 ## Partie 5 : `notebooks/partie5.ipynb`
 
 À lancer après la Partie 4. `RESET = True` repart de zéro pour Silver, Gold et leurs checkpoints. **Ne pas refaire l'étape 0 entre la Partie 4 et la Partie 5** : supprimer le topic ou les checkpoints pendant que des requêtes tournent les fait échouer (`offset was changed`, `No such file … checkpoints`).
-**Durée minimale : ~35 min, ne pas raccourcir** (`ATTENTE_MIN = 25` : 25 min de producteur actif avant le test d'arrêt, puis 2 min d'arrêt et le rattrapage). En dessous, presque aucune fenêtre Gold de 10 min n'a le temps de se fermer (test final : 8 fenêtres fermées à 5 et 10 min, 28 à 25 min ; voir plus bas).
+**Durée minimale : ~35 min, ne pas raccourcir** (`ATTENTE_MIN = 25` : 25 min de producteur actif avant le test d'arrêt, puis l'arrêt (attente de 2 min dans le code, ~2 min 50 s mesurées avec les comptages faits pendant l'arrêt) et le rattrapage). En dessous, presque aucune fenêtre Gold de 10 min n'a le temps de se fermer (test final : 8 fenêtres fermées à 5 et 10 min, 28 à 25 min ; voir plus bas).
 
 | # | Moment | Ce qu'on affiche | Commande / URL | Fichier |
 |---|---|---|---|---|
 | 5.1 | après « Aperçu du Silver » | jointure (P2M tous avec catégorie), 0 doublon, `amount_band` | JupyterLab | `partie5_silver_apercu.png` |
 | 5.2 | après « Aperçu des fenêtres » | fenêtres sliding (taux de rejet) et session par appareil | JupyterLab | `partie5_fenetres_sliding_session.png` |
 | 5.3 | après 8.1 | contenu de `checkpoints/silver_clean/offsets/N` + comptages avant | JupyterLab | `partie5_checkpoint_offsets.png` |
-| 5.4 | pendant 8.2 (2 min d'arrêt) | les fichiers du checkpoint | `docker exec minio mcli ls --recursive local/lake/checkpoints/silver_clean/` | `partie5_mcli_checkpoint.png` |
+| 5.4 | pendant 8.2 (arrêt) | les fichiers du checkpoint | `docker exec minio mcli ls --recursive local/lake/checkpoints/silver_clean/` | `partie5_mcli_checkpoint.png` |
 | 5.5 | après 8.3 | `startOffset` du 1er batch = offsets du checkpoint (`True`) | JupyterLab | `partie5_reprise_offset.png` |
 | 5.6 | pendant 8.4/8.5 (requêtes actives) | consumer groups : vide pour Spark | `docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list` puis `... --describe --all-groups` | `partie5_consumer_groups_spark.png` |
 | 5.7 | idem | consommateur classique pour comparaison (`CURRENT-OFFSET`, `LAG`) | `docker exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic transactions --group sahelpay-demo-cli --from-beginning --max-messages 500 > $null` puis `docker exec kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group sahelpay-demo-cli` | `partie5_consumer_groups_classique.png` |
@@ -95,7 +95,7 @@ Les nombres changent d'une exécution à l'autre (données aléatoires), mais l'
 
 **Fenêtre Gold à +1 (prouvée sur ce run)** : Tanger [00:00, 00:10), Gold 4 / Silver 3. L'événement en plus est `TX-12140018-00000288` (AUTHORIZED, event_time 00:07:03, arrivé à 00:19:01, 12 min de retard). En Spark 3.5, un opérateur avec état filtre les retards avec le watermark du batch **précédent**. Le Gold l'a lu dans son batch 1, dont le watermark précédent était vide (1970) : il l'a gardé. Le Silver l'a lu dans son batch 2, avec un watermark précédent de 00:08:37 > 00:07:03 : il l'a écarté. Les deux requêtes ont leur propre checkpoint, donc des découpages en batchs et des watermarks différents. Sources : `report/captures/partie5_test_final_analyse_ecart.txt` (offsets et `batchWatermarkMs` lus dans les deux checkpoints). Les 2 fenêtres à +1 du test du 13/12 ne peuvent plus être vérifiées (données supprimées), mais le mécanisme attendu est le même.
 
-**Exécution officielle** : même mécanisme. Les fichiers `offsets/0` des deux checkpoints montrent que le premier batch du Gold, sans watermark, a lu 157 messages de plus que celui du Silver ; chaque requête juge ensuite ses retardataires avec le watermark du batch précédent **de sa requête**. Les fenêtres en écart contiennent toutes des événements en retard d'environ 10 min.
+**Exécution officielle (hypothèse non vérifiée)** : le même mécanisme est l'explication la plus probable des 7 fenêtres en écart, mais il n'a pas été vérifié événement par événement. Ce qui est établi : les fichiers `offsets/0` des deux checkpoints montrent que le premier batch du Gold, sans watermark, a lu 157 messages de plus que celui du Silver, et chaque requête juge ses retardataires avec le watermark du batch précédent **de sa requête**.
 
 **Correctif du 16/12** : les fenêtres glissantes et les sessions (sinks `memory`) ont maintenant leur propre checkpoint dans MinIO (`checkpoints/rejet_sliding/`, `checkpoints/sessions_device/`, supprimés par `RESET`). Sans cela, Spark utilisait un checkpoint temporaire dans `/tmp`, local à chaque conteneur, et la requête plantait (`1.delta does not exist`) quand une tâche passait sur l'autre Worker.
 
@@ -129,13 +129,13 @@ Ensuite : dernière cellule (arrêt).
 | Fichier | Ce qu'on voit |
 |---|---|
 | `app_connexion.png` | écran de connexion (compte fictif `hiba.nasri@sahelpay.ma`) |
-| `app_tableau_de_bord.png` | KPI des 10 dernières minutes, débit du topic, statuts, villes, commerçants, alertes, fenêtres Gold |
+| `app_tableau_de_bord.png` (refaite le 18/12) | KPI des 10 dernières minutes, débit du topic, statuts, villes, commerçants, alertes, fenêtres Gold |
 | `app_transactions.png` | liste des transactions relues depuis Kafka (filtres, pagination) |
 | `app_fiche_transaction.png` | fiche d'une transaction : cycle de vie avec partition et offset de chaque statut |
-| `app_fraude.png` | centre de fraude : les 3 dossiers (appareil partagé, cycle, collecteur) avec règle, seuil et réseau |
-| `app_fraude_bloque.png`, `app_fraude_dossiers.png` | après « Bloquer » sur `D-SHARED01` : wallets bloqués et tentatives refusées (version recadrée pour le rapport) |
+| `app_fraude.png` | centre d'alertes (ancien libellé « centre de fraude » sur la capture) : les 3 dossiers à examiner (appareil partagé, cycle, collecteur) avec règle, seuil et réseau |
+| `app_fraude_bloque.png`, `app_fraude_dossiers.png` | après « Mettre en revue » sur `D-SHARED01` : wallets en revue et paiements suspendus (refaites le 18/12, version recadrée pour le rapport) |
 | `app_fraude_graphe.png` | onglet « Analyse de graphe » : résultats batch de `gold/graph_analysis` (Partie 6) |
-| `app_paiement_refuse.png` | terminal de paiement : paiement de `W-90003` (bloqué) revenu de Kafka en REJECTED |
+| `app_paiement_refuse.png` | terminal de paiement : paiement de `W-90003` (en revue) revenu de Kafka en REJECTED |
 | `app_commercants.png` | 300 commerçants, par catégorie et par ville |
 | `app_pipeline.png` | architecture, offsets Kafka par partition, cluster Spark, couches du lac |
 | `app_simulation.png` | trafic automatique, injection des scénarios, terminal de paiement, journal |
